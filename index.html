@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d6e6e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Aditya Clinic" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Aditya Homeopathic Clinic — Patient Records</title>
   <style>
     :root {
@@ -851,7 +857,10 @@
             <div class="app-subtitle" id="headerCount">0 patients saved</div>
           </div>
         </div>
-        <button type="button" class="lock-btn" onclick="lockApp()">🔒 Lock</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="installAppBtn" class="lock-btn hidden" onclick="promptInstallApp()">📲 Install App</button>
+          <button type="button" class="lock-btn" onclick="lockApp()">🔒 Lock</button>
+        </div>
       </div>
     </header>
 
@@ -2596,6 +2605,34 @@
 
     function escapeAttr(str) {
       return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // ==============================
+    // INSTALLABLE APP (PWA)
+    // ==============================
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("installAppBtn");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    async function promptInstallApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const result = await deferredInstallPrompt.userChoice;
+      if (result && result.outcome === "accepted") {
+        document.getElementById("installAppBtn").classList.add("hidden");
+        showToast("App installed!");
+      }
+      deferredInstallPrompt = null;
+    }
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
     }
 
     // Initialize on load
