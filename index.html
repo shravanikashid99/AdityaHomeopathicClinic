@@ -165,16 +165,31 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      background: radial-gradient(circle at top right, #d6f0f0 0%, #f1f5f9 55%, #e2e8f0 100%);
     }
 
     .lock-card {
       background: var(--card);
       width: 100%;
-      max-width: 420px;
-      padding: 28px 24px;
-      border-radius: 16px;
-      box-shadow: 0 8px 28px rgba(15, 35, 65, 0.12);
+      max-width: 430px;
+      padding: 32px 26px;
+      border-radius: 20px;
+      box-shadow: 0 14px 40px rgba(9, 79, 79, 0.14);
+      border: 1px solid rgba(13, 110, 110, 0.12);
       text-align: center;
+    }
+
+    .clinic-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 10px;
     }
 
     .lock-icon {
@@ -223,7 +238,7 @@
     }
 
     .header-inner {
-      max-width: 920px;
+      max-width: 1020px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -272,9 +287,82 @@
     .lock-btn:hover { background: rgba(255, 255, 255, 0.28); }
 
     .container {
-      max-width: 900px;
+      max-width: 1020px;
       margin: 0 auto;
-      padding: 16px 14px 80px;
+      padding: 18px 16px 72px;
+    }
+
+    /* Overview KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    @media (max-width: 640px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Patient Grid on Desktop */
+    .patient-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .patient-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .patient-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px 16px 28px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
     }
 
     /* Navigation Tabs */
@@ -370,9 +458,18 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 12px;
+      padding: 16px;
+      margin-bottom: 0;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .patient-card:hover {
+      border-color: #b6c8d9;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
     }
 
     .patient-header {
@@ -666,6 +763,7 @@
           <circle cx="40" cy="16" r="5" fill="#15803d"/>
         </svg>
       </div>
+      <div class="clinic-badge">Offline Clinic Register</div>
       <h1 id="lockTitle">Aditya Homeopathic Clinic</h1>
       <p id="lockSubtitle">Enter your password to open records.</p>
 
@@ -731,6 +829,25 @@
 
       <!-- TAB 1: SEARCH & PATIENTS -->
       <section id="tab-search">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Patients</div>
+            <div class="kpi-val" id="kpiTotal">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Today's Visits</div>
+            <div class="kpi-val" id="kpiToday" style="color:var(--success);">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Next Case #</div>
+            <div class="kpi-val" id="kpiNextCase">1</div>
+          </div>
+          <div class="kpi-card" style="cursor:pointer;" onclick="toggleCheckFilter()">
+            <div class="kpi-label">To Check</div>
+            <div class="kpi-val" id="kpiCheck" style="color:var(--warning);">0</div>
+          </div>
+        </div>
+
         <div class="top-actions">
           <button type="button" class="btn-primary" style="flex:1;" onclick="openAddModal()">
             ➕ Add New Patient
@@ -757,7 +874,7 @@
           </select>
           <div class="stats-line" id="searchStats" style="margin-bottom:0;"></div>
         </div>
-        <div id="patientResults"></div>
+        <div id="patientResults" class="patient-grid"></div>
       </section>
 
       <!-- TAB 2: TODAY'S VISITS -->
@@ -1158,6 +1275,12 @@
       const n = patients.length;
       document.getElementById("headerCount").textContent =
         n === 1 ? "1 patient saved" : n + " patients saved";
+      const kpiTotal = document.getElementById("kpiTotal");
+      const kpiNext = document.getElementById("kpiNextCase");
+      const kpiCheck = document.getElementById("kpiCheck");
+      if (kpiTotal) kpiTotal.textContent = n;
+      if (kpiNext) kpiNext.textContent = suggestNextCaseNumber();
+      if (kpiCheck) kpiCheck.textContent = patients.filter(p => (p.notes || "").includes("CHECK:")).length;
     }
 
     // ==============================
@@ -1203,6 +1326,13 @@
       const count = patients.filter(p => (p.notes || "").includes("CHECK:")).length;
       btn.textContent = filterCheckOnly ? "Showing To Check (" + count + ") ✕" : "⚠️ To Check (" + count + ")";
       btn.className = filterCheckOnly ? "btn-primary" : "btn-secondary";
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return "?";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
 
     function normalizeText(str) {
@@ -1271,16 +1401,21 @@
 
       container.innerHTML = shown.map(p => `
         <div class="patient-card">
-          <div class="patient-header">
-            <div>
-              <div class="patient-name">${escapeHtml(p.name)}</div>
-              <div class="patient-meta">
-                <span class="pill pill-case">Case #${escapeHtml(p.caseNumber)}</span>
-                <span class="pill pill-file">📁 ${escapeHtml(p.fileLocation || "No file set")}</span>
+          <div>
+            <div class="patient-header">
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <div class="patient-avatar" aria-hidden="true">${escapeHtml(getInitials(p.name))}</div>
+                <div>
+                  <div class="patient-name">${escapeHtml(p.name)}</div>
+                  <div class="patient-meta">
+                    <span class="pill pill-case">Case #${escapeHtml(p.caseNumber)}</span>
+                    <span class="pill pill-file">📁 ${escapeHtml(p.fileLocation || "No file set")}</span>
+                  </div>
+                </div>
               </div>
             </div>
+            ${p.notes ? `<div class="patient-notes ${p.notes.includes("CHECK:") ? "is-check" : ""}">${p.notes.includes("CHECK:") ? "⚠️" : "📝"} ${escapeHtml(p.notes)}</div>` : ""}
           </div>
-          ${p.notes ? `<div class="patient-notes ${p.notes.includes("CHECK:") ? "is-check" : ""}">${p.notes.includes("CHECK:") ? "⚠️" : "📝"} ${escapeHtml(p.notes)}</div>` : ""}
           <div class="patient-actions">
             <button type="button" class="btn-success btn-sm" onclick="markVisit('${p.id}', 'New')">
               ➕ New
@@ -1578,7 +1713,10 @@
     }
 
     function updateTodayBadge() {
-      document.getElementById("todayBadge").textContent = getTodaysVisits().length;
+      const count = getTodaysVisits().length;
+      document.getElementById("todayBadge").textContent = count;
+      const kpiToday = document.getElementById("kpiToday");
+      if (kpiToday) kpiToday.textContent = count;
     }
 
     function formatDateTime(iso) {
