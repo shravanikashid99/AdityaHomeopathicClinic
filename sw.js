@@ -1,4 +1,4 @@
-const CACHE_NAME = "aditya-clinic-v1";
+const CACHE_NAME = "aditya-clinic-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -25,18 +25,16 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return (
-        cached ||
-        fetch(event.request)
-          .then((resp) => {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-            return resp;
-          })
-          .catch(() => caches.match("./index.html"))
-      );
-    })
+    fetch(event.request)
+      .then((resp) => {
+        const copy = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return resp;
+      })
+      .catch(() => caches.match(event.request).then((c) => c || caches.match("./index.html")))
   );
 });

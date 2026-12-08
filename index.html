@@ -854,10 +854,11 @@
           </div>
           <div>
             <div class="app-title">Aditya Homeopathic Clinic</div>
-            <div class="app-subtitle" id="headerCount">0 patients saved</div>
+            <div class="app-subtitle"><span id="headerCount">0 patients saved</span> · <span id="syncStatusText">☁️ Ready</span></div>
           </div>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="syncBtn" class="lock-btn" onclick="syncWithCloud(true)">🔄 Sync</button>
           <button type="button" id="installAppBtn" class="lock-btn hidden" onclick="promptInstallApp()">📲 Install App</button>
           <button type="button" class="lock-btn" onclick="lockApp()">🔒 Lock</button>
         </div>
@@ -1226,6 +1227,10 @@
     // ==============================
     // STORAGE & STATE
     // ==============================
+    const SUPABASE_URL = "https://kmxcrthkrsetrtfrueqn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_nmL1-hE5pjmtndlF8cm8ZA_7QGm29DN";
+    let isSyncing = false;
+
     const STORAGE_KEYS = {
       patients: "clinic_records_patients_v1",
       visits: "clinic_records_visits_v1",
@@ -1296,6 +1301,196 @@
 
     function saveRegister() {
       localStorage.setItem(STORAGE_KEYS.register, JSON.stringify(registerEntries));
+    }
+
+    // ==============================
+    // SUPABASE CLOUD SYNC
+    // ==============================
+    function setSyncStatus(text) {
+      const el = document.getElementById("syncStatusText");
+      if (el) el.textContent = text;
+    }
+
+    function sbHeaders(extra) {
+      return Object.assign({
+        "apikey": SUPABASE_KEY,
+        "Content-Type": "application/json"
+      }, extra || {});
+    }
+
+    async function sbGetAll(table) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=5000`, {
+        headers: sbHeaders({ "Range": "0-4999" })
+      });
+      if (!res.ok) throw new Error("Fetch failed: " + table);
+      return await res.json();
+    }
+
+    async function sbUpsert(table, rows) {
+      if (!rows || rows.length === 0) return;
+      for (let i = 0; i < rows.length; i += 200) {
+        const chunk = rows.slice(i, i + 200);
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+          method: "POST",
+          headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify(chunk)
+        });
+        if (!res.ok) throw new Error("Upsert failed: " + table);
+      }
+    }
+
+    async function sbDeleteById(table, id) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: sbHeaders()
+      });
+      if (!res.ok) throw new Error("Delete failed: " + table);
+    }
+
+    function toDbPatient(p) {
+      return {
+        id: p.id,
+        case_number: p.caseNumber,
+        name: p.name,
+        file_location: p.fileLocation || "",
+        notes: p.notes || "",
+        created_at: p.createdAt || new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function fromDbPatient(r) {
+      return {
+        id: r.id,
+        caseNumber: r.case_number,
+        name: r.name,
+        fileLocation: r.file_location || "",
+        notes: r.notes || "",
+        createdAt: r.created_at
+      };
+    }
+
+    function toDbVisit(v) {
+      return {
+        id: v.id,
+        patient_id: v.patientId,
+        patient_name: v.patientName,
+        case_number: v.caseNumber,
+        file_location: v.fileLocation || "",
+        visit_type: v.visitType,
+        visit_time: v.timestamp,
+        date_key: v.dateKey
+      };
+    }
+
+    function fromDbVisit(r) {
+      return {
+        id: r.id,
+        patientId: r.patient_id,
+        patientName: r.patient_name,
+        caseNumber: r.case_number,
+        fileLocation: r.file_location || "",
+        visitType: r.visit_type,
+        timestamp: r.visit_time,
+        dateKey: r.date_key
+      };
+    }
+
+    function toDbRegister(e) {
+      return {
+        id: e.id,
+        sr_no: e.srNo,
+        entry_date: e.date,
+        patient_name: e.name,
+        case_no: e.caseNo || "",
+        phone: e.phone || "",
+        visit_type: e.visitType,
+        created_at: e.createdAt || new Date().toISOString()
+      };
+    }
+
+    function fromDbRegister(r) {
+      return {
+        id: r.id,
+        srNo: r.sr_no,
+        date: r.entry_date,
+        name: r.patient_name,
+        caseNo: r.case_no || "",
+        phone: r.phone || "",
+        visitType: r.visit_type,
+        createdAt: r.created_at
+      };
+    }
+
+    async function syncWithCloud(manual) {
+      if (isSyncing) return;
+      if (!navigator.onLine) {
+        setSyncStatus("⚠️ Offline");
+        if (manual) showToast("No internet. Saved on this device.");
+        return;
+      }
+      isSyncing = true;
+      setSyncStatus("⏳ Syncing...");
+      try {
+        const [dbPatients, dbVisits, dbReg] = await Promise.all([
+          sbGetAll("clinic_patients"),
+          sbGetAll("clinic_visits"),
+          sbGetAll("clinic_register")
+        ]);
+
+        // Upload any local-only records (e.g. first-time cloud seed or offline edits)
+        const cloudPatientIds = new Set(dbPatients.map(r => r.id));
+        const localOnlyPatients = dbPatients.length === 0
+          ? patients
+          : patients.filter(p => !cloudPatientIds.has(p.id) && !p.id.startsWith("seed_"));
+        if (localOnlyPatients.length > 0) {
+          await sbUpsert("clinic_patients", localOnlyPatients.map(toDbPatient));
+        }
+
+        const cloudVisitIds = new Set(dbVisits.map(r => r.id));
+        const localOnlyVisits = visits.filter(v => !cloudVisitIds.has(v.id));
+        if (localOnlyVisits.length > 0) {
+          await sbUpsert("clinic_visits", localOnlyVisits.map(toDbVisit));
+        }
+
+        const cloudRegIds = new Set(dbReg.map(r => r.id));
+        const localOnlyReg = registerEntries.filter(e => !cloudRegIds.has(e.id));
+        if (localOnlyReg.length > 0) {
+          await sbUpsert("clinic_register", localOnlyReg.map(toDbRegister));
+        }
+
+        // Pull fresh merged state if we pushed anything, otherwise use fetched arrays
+        const finalPatients = localOnlyPatients.length > 0 ? await sbGetAll("clinic_patients") : dbPatients;
+        const finalVisits = localOnlyVisits.length > 0 ? await sbGetAll("clinic_visits") : dbVisits;
+        const finalReg = localOnlyReg.length > 0 ? await sbGetAll("clinic_register") : dbReg;
+
+        patients = finalPatients.map(fromDbPatient);
+        visits = finalVisits.map(fromDbVisit).sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+        registerEntries = finalReg.map(fromDbRegister);
+
+        savePatients();
+        saveVisits();
+        saveRegister();
+        renderSearchResults();
+        renderTodayList();
+        renderRegisterTable();
+
+        setSyncStatus("☁️ Synced");
+        if (manual) showToast("All devices synced!");
+      } catch (err) {
+        setSyncStatus("⚠️ Sync paused");
+        if (manual) showToast("Sync failed — check internet.");
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function cloudRun(fn) {
+      if (!navigator.onLine) {
+        setSyncStatus("⚠️ Offline");
+        return;
+      }
+      fn().then(() => setSyncStatus("☁️ Synced")).catch(() => setSyncStatus("⚠️ Sync paused"));
     }
 
     function makeId() {
@@ -1392,6 +1587,7 @@
       renderSearchResults();
       renderTodayList();
       renderRegisterTable();
+      syncWithCloud(false);
     }
 
     function lockApp() {
@@ -1766,8 +1962,13 @@
               visitsChanged = true;
             }
           });
-          if (visitsChanged) saveVisits();
+          if (visitsChanged) {
+            saveVisits();
+            const updatedVisits = visits.filter(v => v.patientId === id).map(toDbVisit);
+            cloudRun(() => sbUpsert("clinic_visits", updatedVisits));
+          }
           savePatients();
+          cloudRun(() => sbUpsert("clinic_patients", [toDbPatient(patients[idx])]));
           closePatientModal();
           renderSearchResults();
           renderTodayList();
@@ -1784,6 +1985,7 @@
         };
         patients.push(newPatient);
         savePatients();
+        cloudRun(() => sbUpsert("clinic_patients", [toDbPatient(newPatient)]));
 
         if (document.getElementById("markNewVisitOnAdd").checked) {
           logVisitRecord(newPatient, "New");
@@ -1807,6 +2009,7 @@
         function () {
           patients = patients.filter(x => x.id !== id);
           savePatients();
+          cloudRun(() => sbDeleteById("clinic_patients", id));
           closePatientModal();
           renderSearchResults();
           showToast("Deleted " + p.name);
@@ -1856,6 +2059,7 @@
       };
       visits.unshift(visit);
       saveVisits();
+      cloudRun(() => sbUpsert("clinic_visits", [toDbVisit(visit)]));
       return visit;
     }
 
@@ -1867,6 +2071,7 @@
       showToast(`Marked ${visitType} for ${p.name} (${timeStr})`, function () {
         visits = visits.filter(v => v.id !== visit.id);
         saveVisits();
+        cloudRun(() => sbDeleteById("clinic_visits", visit.id));
         renderTodayList();
       });
     }
@@ -1945,6 +2150,7 @@
       if (!v) return;
       v.visitType = v.visitType === "New" ? "Follow-up" : "New";
       saveVisits();
+      cloudRun(() => sbUpsert("clinic_visits", [toDbVisit(v)]));
       renderTodayList();
       showToast(`Changed ${v.patientName} to ${v.visitType}`);
     }
@@ -1959,6 +2165,7 @@
         function () {
           visits = visits.filter(x => x.id !== visitId);
           saveVisits();
+          cloudRun(() => sbDeleteById("clinic_visits", visitId));
           renderTodayList();
           showToast("Visit removed.");
         }
@@ -2076,10 +2283,11 @@
         if (idx !== -1) {
           registerEntries[idx] = { ...registerEntries[idx], srNo, date, name, caseNo, phone, visitType };
           saveRegister();
+          cloudRun(() => sbUpsert("clinic_register", [toDbRegister(registerEntries[idx])]));
           showToast("Register entry updated!");
         }
       } else {
-        registerEntries.push({
+        const newEntry = {
           id: makeId(),
           srNo,
           date,
@@ -2088,8 +2296,10 @@
           phone,
           visitType,
           createdAt: new Date().toISOString()
-        });
+        };
+        registerEntries.push(newEntry);
         saveRegister();
+        cloudRun(() => sbUpsert("clinic_register", [toDbRegister(newEntry)]));
         showToast(`Saved #${srNo} — ${name}`);
       }
 
@@ -2125,6 +2335,7 @@
         function () {
           registerEntries = registerEntries.filter(x => x.id !== id);
           saveRegister();
+          cloudRun(() => sbDeleteById("clinic_register", id));
           renderRegisterTable();
           showToast("Entry deleted.");
         }
@@ -2370,22 +2581,26 @@
       let added = 0;
       const nowIso = new Date().toISOString();
 
+      const newRows = [];
       for (const r of parsedImportRows) {
         if (!r.name || !r.caseNumber) continue;
         if (skipDup && r.status === "Duplicate Case #") continue;
 
-        patients.push({
+        const rec = {
           id: makeId(),
           name: r.name,
           caseNumber: r.caseNumber,
           fileLocation: r.fileLocation || "",
           notes: "",
           createdAt: nowIso
-        });
+        };
+        patients.push(rec);
+        newRows.push(rec);
         added++;
       }
 
       savePatients();
+      cloudRun(() => sbUpsert("clinic_patients", newRows.map(toDbPatient)));
       clearImport();
       renderSearchResults();
       showToast(`Imported ${added} patient record${added === 1 ? "" : "s"}!`);
@@ -2532,18 +2747,22 @@
       if (mode === "replace") {
         patients = parsedRestoreRows;
         savePatients();
+        cloudRun(() => sbUpsert("clinic_patients", patients.map(toDbPatient)));
         showToast(`Restored ${patients.length} records (replaced all).`);
       } else {
         const existingCases = new Set(patients.map(p => normalizeText(p.caseNumber)));
         let added = 0;
+        const addedRows = [];
         for (const r of parsedRestoreRows) {
           if (!existingCases.has(normalizeText(r.caseNumber))) {
             patients.push(r);
+            addedRows.push(r);
             existingCases.add(normalizeText(r.caseNumber));
             added++;
           }
         }
         savePatients();
+        cloudRun(() => sbUpsert("clinic_patients", addedRows.map(toDbPatient)));
         showToast(`Added ${added} new records from backup.`);
       }
       document.getElementById("restorePreview").classList.add("hidden");
@@ -2634,6 +2853,14 @@
         navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
     }
+
+    // Auto-sync every 15 seconds while unlocked and visible
+    setInterval(function () {
+      const shell = document.getElementById("appShell");
+      if (shell && !shell.classList.contains("hidden") && document.visibilityState === "visible") {
+        syncWithCloud(false);
+      }
+    }, 15000);
 
     // Initialize on load
     initLockScreen();
