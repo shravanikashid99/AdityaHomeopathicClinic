@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aditya Homeopathic Clinic — Patient Records</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ec;
+      --primary: #0d6e6e;
+      --primary-dark: #094f4f;
+      --primary-light: #e6f4f4;
+      --success: #15803d;
+      --success-light: #e6f6ec;
+      --warning: #b45309;
+      --warning-light: #fef3c7;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --followup: #0369a1;
+      --followup-light: #e0f2fe;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      min-height: 48px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.05s;
+      text-decoration: none;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #116832; }
+
+    .btn-followup {
+      background: var(--followup);
+      color: #fff;
+    }
+    .btn-followup:hover { background: #0a5c73; }
+
+    .btn-secondary {
+      background: #e9eef5;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #dce4ef; }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover { background: #991b1b; }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-sm {
+      min-height: 42px;
+      padding: 9px 14px;
+      font-size: 15px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Inputs */
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 17px;
+      padding: 13px 14px;
+      min-height: 48px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .hint {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 24px;
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(15, 35, 65, 0.12);
+      text-align: center;
+    }
+
+    .lock-icon {
+      font-size: 42px;
+      margin-bottom: 8px;
+    }
+
+    .lock-card h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .lock-card p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .password-wrap {
+      position: relative;
+      text-align: left;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 14px;
+      background: #eef2f7;
+      color: var(--text);
+      border-radius: 8px;
+    }
+
+    /* App Layout */
+    .app-header {
+      background: linear-gradient(135deg, #094f4f 0%, #0d6e6e 100%);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 12px rgba(9, 79, 79, 0.22);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .app-subtitle {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .lock-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+    .lock-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 14px 80px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .nav-tab {
+      background: #fff;
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 10px 6px;
+      min-height: 52px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 10px;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .nav-tab.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: 4px;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      border: 1px solid #e6ecf3;
+    }
+
+    .search-bar-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      padding-right: 48px !important;
+      font-size: 18px !important;
+      min-height: 54px !important;
+      border-color: var(--primary) !important;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-height: 38px;
+      width: 38px;
+      padding: 0;
+      background: #eef2f7;
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 18px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .stats-line {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* Patient Result Card */
+    .patient-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .patient-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .patient-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+
+    .patient-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pill-case {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .pill-file {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .pill-new {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .pill-followup {
+      background: var(--followup-light);
+      color: var(--followup);
+    }
+
+    .patient-notes {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 6px 0 10px;
+    }
+
+    .patient-notes.is-check {
+      background: var(--warning-light);
+      color: #78350f;
+      border: 1px solid #fcd34d;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .filter-select {
+      width: auto !important;
+      min-width: 150px;
+      min-height: 44px !important;
+      padding: 8px 12px !important;
+      font-size: 15px !important;
+      font-weight: 600;
+    }
+
+    .patient-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .patient-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+      .patient-actions .edit-btn {
+        grid-column: span 2;
+      }
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .alert-warning {
+      background: var(--warning-light);
+      color: #78350f;
+      border: 1px solid #fcd34d;
+    }
+
+    .alert-danger {
+      background: var(--danger-light);
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    .alert-info {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+
+    /* Quick-pick chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: #eef2f7;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 6px 12px;
+      min-height: 34px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 92vw;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .toast-undo {
+      background: #38bdf8;
+      color: #0f172a;
+      min-height: 34px;
+      padding: 5px 12px;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+    }
+
+    .summary-boxes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .summary-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .summary-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PASSWORD / LOCK SCREEN -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+          <rect width="56" height="56" rx="16" fill="#e6f4f4"/>
+          <path d="M28 13v30M13 28h30" stroke="#0d6e6e" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="40" cy="16" r="5" fill="#15803d"/>
+        </svg>
+      </div>
+      <h1 id="lockTitle">Aditya Homeopathic Clinic</h1>
+      <p id="lockSubtitle">Enter your password to open records.</p>
+
+      <div id="lockError" class="alert alert-danger hidden"></div>
+
+      <form id="lockForm">
+        <div class="form-group password-wrap">
+          <label for="lockPassword">Password</label>
+          <div style="position:relative;">
+            <input type="password" id="lockPassword" autocomplete="current-password" placeholder="Enter password" required />
+            <button type="button" class="toggle-pw" onclick="togglePwVisibility('lockPassword', this)">Show</button>
+          </div>
+        </div>
+
+        <div id="confirmPwGroup" class="form-group password-wrap hidden">
+          <label for="lockPasswordConfirm">Confirm Password</label>
+          <input type="password" id="lockPasswordConfirm" autocomplete="new-password" placeholder="Type password again" />
+        </div>
+
+        <button type="submit" id="lockSubmitBtn" class="btn-primary btn-block">Unlock</button>
+      </form>
+      <p id="firstTimeNote" class="hint hidden" style="margin-top:14px;">
+        Your password is saved only on this device.
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 4v16M4 12h16" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="app-title">Aditya Homeopathic Clinic</div>
+            <div class="app-subtitle" id="headerCount">0 patients saved</div>
+          </div>
+        </div>
+        <button type="button" class="lock-btn" onclick="lockApp()">🔒 Lock</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs" aria-label="Main menu">
+        <button type="button" class="nav-tab active" data-tab="search" onclick="switchTab('search')">
+          🔍 Search
+        </button>
+        <button type="button" class="nav-tab" data-tab="today" onclick="switchTab('today')">
+          📋 Today <span class="badge" id="todayBadge">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="import" onclick="switchTab('import')">
+          📥 Paste List
+        </button>
+        <button type="button" class="nav-tab" data-tab="backup" onclick="switchTab('backup')">
+          💾 Backup
+        </button>
+      </nav>
+
+      <!-- TAB 1: SEARCH & PATIENTS -->
+      <section id="tab-search">
+        <div class="top-actions">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="openAddModal()">
+            ➕ Add New Patient
+          </button>
+          <button type="button" id="filterCheckBtn" class="btn-secondary" onclick="toggleCheckFilter()">
+            ⚠️ To Check
+          </button>
+        </div>
+
+        <div class="search-bar-wrap">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Type name or case number..."
+            autocomplete="off"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search hidden" aria-label="Clear search" onclick="clearSearch()">✕</button>
+        </div>
+
+        <div class="filter-row">
+          <select id="fileFilterSelect" class="filter-select" aria-label="Filter by file" onchange="renderSearchResults()">
+            <option value="">All Files</option>
+          </select>
+          <div class="stats-line" id="searchStats" style="margin-bottom:0;"></div>
+        </div>
+        <div id="patientResults"></div>
+      </section>
+
+      <!-- TAB 2: TODAY'S VISITS -->
+      <section id="tab-today" class="hidden">
+        <div class="card">
+          <h2 style="margin:0 0 4px; font-size:20px;">Today's Patients</h2>
+          <div class="hint" id="todayDateLabel" style="margin-bottom:14px;"></div>
+
+          <div class="summary-boxes">
+            <div class="summary-box">
+              <div class="summary-num" id="todayTotalNum">0</div>
+              <div class="summary-label">Total</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-num" style="color:var(--success);" id="todayNewNum">0</div>
+              <div class="summary-label">New</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-num" style="color:var(--followup);" id="todayFollowupNum">0</div>
+              <div class="summary-label">Follow-up</div>
+            </div>
+          </div>
+
+          <div id="todayList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PASTE LIST / BULK IMPORT -->
+      <section id="tab-import" class="hidden">
+        <div class="card">
+          <h2 style="margin:0 0 8px; font-size:20px;">Import Many Records at Once</h2>
+          <p class="hint" style="margin-top:0;">
+            Paste one patient per line. You can use a comma, tab (from Excel), or dash.<br />
+            Examples:<br />
+            <code>Ramesh Patel, 101, File A</code><br />
+            <code>102 - Meena Shah - Box 2</code>
+          </p>
+
+          <div class="form-group">
+            <label for="defaultImportFile">Default File Name (if not in the list)</label>
+            <input type="text" id="defaultImportFile" placeholder="e.g. File A" />
+          </div>
+
+          <div class="form-group">
+            <label for="importTextarea">Paste Your List Here</label>
+            <textarea id="importTextarea" placeholder="Ramesh Patel, 101, File A&#10;Meena Shah, 102, File A"></textarea>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="previewImport()">Check List</button>
+            <button type="button" class="btn-secondary" onclick="clearImport()">Clear</button>
+          </div>
+
+          <div id="importPreviewArea" class="hidden" style="margin-top:18px;">
+            <div id="importSummary" class="alert alert-info"></div>
+
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="skipDuplicateImport" checked style="width:20px; height:20px;" />
+                Skip rows if Case Number already exists
+              </label>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Case #</th>
+                    <th>Kept in File</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="importPreviewBody"></tbody>
+              </table>
+            </div>
+
+            <button type="button" id="confirmImportBtn" class="btn-success btn-block" style="margin-top:14px;" onclick="runImport()">
+              Import Records
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BACKUP, RESTORE & PASSWORD -->
+      <section id="tab-backup" class="hidden">
+        <div class="card">
+          <h2 style="margin:0 0 8px; font-size:20px;">Save &amp; Restore Backup (CSV)</h2>
+          <p class="hint" style="margin-top:0;">
+            Your records are saved automatically on this device. Download a backup file regularly to keep a safe copy or move data to another phone/computer.
+          </p>
+
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+            <button type="button" class="btn-primary btn-block" onclick="downloadPatientsCSV()">
+              ⬇️ Download Patient Backup (CSV)
+            </button>
+            <button type="button" class="btn-secondary btn-block" onclick="downloadVisitsCSV()">
+              ⬇️ Download Today &amp; Visit History (CSV)
+            </button>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;" />
+
+          <h3 style="margin:0 0 8px; font-size:18px;">Restore from Backup File</h3>
+          <div class="form-group">
+            <label for="restoreFileInput">Choose a saved CSV backup file</label>
+            <input type="file" id="restoreFileInput" accept=".csv,text/csv" style="padding:10px;" />
+          </div>
+          <div id="restorePreview" class="hidden"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 8px; font-size:20px;">Change Password</h2>
+          <form id="changePwForm">
+            <div class="form-group">
+              <label for="oldPw">Current Password</label>
+              <input type="password" id="oldPw" required />
+            </div>
+            <div class="form-group">
+              <label for="newPw">New Password</label>
+              <input type="password" id="newPw" required />
+            </div>
+            <button type="submit" class="btn-secondary btn-block">Update Password</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADD / EDIT PATIENT MODAL -->
+  <div id="patientModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="patientModalTitle">
+      <div class="modal-header">
+        <h2 id="patientModalTitle">Add New Patient</h2>
+        <button type="button" class="btn-secondary btn-sm" onclick="closePatientModal()">✕</button>
+      </div>
+
+      <div id="duplicateWarning" class="alert alert-warning hidden"></div>
+
+      <form id="patientForm">
+        <input type="hidden" id="editPatientId" />
+
+        <div class="form-group">
+          <label for="patientNameInput">Patient Name *</label>
+          <input type="text" id="patientNameInput" placeholder="e.g. Ramesh Patel" required />
+        </div>
+
+        <div class="form-group">
+          <label for="caseNumberInput">Case Paper Number *</label>
+          <input type="text" id="caseNumberInput" placeholder="e.g. 105" required />
+          <div id="suggestedCaseHint" class="hint"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="fileLocationInput">Which File is it Kept In?</label>
+          <input type="text" id="fileLocationInput" placeholder="e.g. File A, Box 2, Red Register" />
+          <div id="recentFilesChips" class="chip-row"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="patientNotesInput">Notes (optional)</label>
+          <input type="text" id="patientNotesInput" placeholder="Phone number or short note" />
+        </div>
+
+        <div id="addVisitCheckboxWrap" class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="markNewVisitOnAdd" checked style="width:20px; height:20px;" />
+            Also mark as Today's "New" visit
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary" style="flex:1;">Save Patient</button>
+          <button type="button" id="deleteInModalBtn" class="btn-danger hidden" onclick="askDeleteCurrent()">Delete</button>
+          <button type="button" class="btn-secondary" onclick="closePatientModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM DELETE MODAL -->
+  <div id="confirmModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:400px;">
+      <h2 id="confirmTitle" style="margin:0 0 10px;">Confirm Delete</h2>
+      <p id="confirmMessage" style="margin:0 0 18px; color:var(--muted);"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" style="flex:1;" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" id="confirmActionBtn" class="btn-danger" style="flex:1;">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden">
+    <span id="toastText"></span>
+    <button type="button" id="toastUndoBtn" class="toast-undo hidden">Undo</button>
+  </div>
+
+  <script>
+    // ==============================
+    // STORAGE & STATE
+    // ==============================
+    const STORAGE_KEYS = {
+      patients: "clinic_records_patients_v1",
+      visits: "clinic_records_visits_v1",
+      pwHash: "clinic_records_pw_v1"
+    };
+
+    const SEED_ROWS = [["File 6","476","Indumati Kumbhar",""],["File 6","477","Madhura Deshmukh",""],["File 6","478","Rahim Mohammad",""],["File 6","479","Shivani Hiwale",""],["File 6","480","Swarali Kulkarni",""],["File 6","481","Dr. Shailja Potdar",""],["File 6","482","Mahika Mishra",""],["File 6","483","Pramod Bobde",""],["File 6","484","Madhuri Kulkarni",""],["File 6","485","Bhagvan Jha",""],["File 6","486","Rohita Shreenivas",""],["File 6","487","Namdev Chavan",""],["File 6","488","Rahul Chavan",""],["File 6","489","Pramila Kulkarni",""],["File 6","490","Rekha Tayde",""],["File 6","491","Aruna Dev",""],["File 6","492","Anvi Pawar",""],["File 6","493","Rahul Bhagwat",""],["File 6","494","Swara Kumari",""],["File 6","495","Nivedita Datta",""],["File 6","496","Prajkta Mujumdar",""],["File 6","497","Suman Mehta",""],["File 6","498","Ramkrushna",""],["File 6","499","Shourya Kadam",""],["File 6","500","Manisha Rathod",""],["File 6","501","Priyanka Patil",""],["File 6","502","Ruchi Vaishnav",""],["File 6","503","Likhit Rao",""],["File 6","504","Radhika Kulkarni",""],["File 6","505","Ruhi Patil",""],["File 6","506","Shruti Gayakwad",""],["File 6","507","Arun Bambhore",""],["File 6","508","Dnyaneshwar Rathod",""],["File 6","509","Geeta Bambhore",""],["File 6","5101","Karuna Waghmare","CHECK: Number written as 5101; check"],["File 6","510","Akshada Naik","CHECK: 511 is missing; this may be 511"],["File 6","512","Pawan Dubey",""],["File 6","513","Kartiki Raskar",""],["File 6","514","Chandrakant Ameta",""],["File 6","515","Kishor Sonane",""],["File 6","516","Swara Tayde",""],["File 6","517","Athrv Potdar",""],["File 6","518","Falguni Rajpura",""],["File 6","519","Ishani Alshi",""],["File 6","520","Akansha Maheshwari",""],["File 6","521","Nikila Shijoy",""],["File 6","522","Rajiv Kumar",""],["File 6","523","Priya Shalokhe",""],["File 6","524","Sanvi Mahalley",""],["File 6","525","Soumitra Kulkarni",""],["File 6","526","Kavya Maheshwari",""],["File 6","527","Archana Shitole",""],["File 6","528","Mangesh Joshi",""],["File 6","529","Mrunal Mahapatra",""],["File 6","530","Madhusmita Sahoo",""],["File 6","531","Leena Jain",""],["File 6","532","Nishant Shahapurk",""],["File 6","533","Damyanti Deshmukh",""],["File 6","534","Ashok Vishavakarma",""],["File 6","535","Rajeshwari Bhujbal",""],["File 6","536","Pravin Dhere",""],["File 6","537","Rahil Makandar",""],["File 6","538","Abubakar Makandar",""],["File 6","539","Faruque Makandar",""],["File 6","540","Sneha Pandit",""],["File 6","541","Arya Ghanekar",""],["File 6","542","Rubal Maheshwari",""],["File 6","543","Misbah Makandar",""],["File 6","544","Nandatai Vbale",""],["File 6","545","Amit Kulkarni",""],["File 6","546","Shubra Kulkarni",""],["File 6","547","Ivaan Agarwal",""],["File 6","548","Neeraj Chadar",""],["File 6","549","Dhanshree Shende",""],["File 6","550","Rakhi Shende",""],["File 6","551","Sangita Sonar",""],["File 6","552","Reetu Mathew",""],["File 6","553","Amit Baheti",""],["File 6","554","Krishna Mishra",""],["File 6","555","Priyanka Ghanekar",""],["File 6","556","Roshan Jain",""],["File 6","557","Karan Gupta",""],["File 6","558","Jyoti Sonar",""],["File 6","559","Bharti Sonane",""],["File 6","560","Reena Gupta",""],["File 6","561","Ayesha Bi",""],["File 6","562","Devansh Nagpal",""],["File 6","563","Ranjan Kubal",""],["File 6","564","Sarika Pawar",""],["File 6","565","Ajinkya Barne",""],["File 6","566","Mrunal Dev",""],["File 6","567","Kartik Sable",""],["File 6","568","Adiraj Chouhan",""],["File 6","569","Poonam Vidhate",""],["File 6","570","Padma Kabra",""],["File 6","571","Sharar Khadji",""],["File 6","572","Snehal Vaze",""],["File 6","573","Mangesh Potdar",""],["File 6","574","Gopaldas Kabra",""],["File 6","575","Anupama Upadhayay",""],["File 6","576","Manjiri Purandare",""],["File 6","577","Nanda Kulkarni",""],["File 6","578","Prajkta Kulkarni",""],["File 6","579","Lalita Shinde",""],["File 6","580","Nitin Agarwal",""],["File 6","581","Dwarka Pingle",""],["File 6","582","Balwant Goyanki",""],["File 6","583","Deepali Raut",""],["File 6","584","Gautam Harle",""],["File 6","585","Manisha Rasal",""],["File 6","586","Aayush Raoulwar",""],["File 6","587","Abhishek Bambhore",""],["File 6","588","Sumitra Bambhore",""],["File 6","589","Manjiri Dixit",""],["File 6","590","Amol Ekhey",""],["File 7","591","Rasmita Smal",""],["File 7","592","Asmee Najwale",""],["File 7","593","Anand Najwale",""],["File 7","594","Baidnath Pande",""],["File 7","595","Baby (Tanvi) Zha",""],["File 7","596","Hitarth Nande",""],["File 7","597","Rajvardhan Bhujbal",""],["File 7","598","Mohini Bhawsar",""],["File 7","599","Bhimrao Kamble",""],["File 7","600","Sanjiv Lokegavkar",""],["File 7","601","Shatakshi Kulkarni",""],["File 7","602","Richa Gupta",""],["File 7","603","Parthavi Mehta",""],["File 7","604","Sudhakar Kulkarni",""],["File 7","605","Punam Dadr",""],["File 7","606","Sagar Deshpande",""],["File 7","607","Abijeet Ghanekar",""],["File 7","608","Arvind Kulkarni",""],["File 7","609","Sarswati G. Rasal",""],["File 7","610","Hanna Mehta",""],["File 7","611","Vansh Thakur",""],["File 7","612","Vikas Joshi",""],["File 7","613","Jayshree Bandgar",""],["File 7","614","Manisha Lavate",""],["File 7","615","Shatrughn Samal",""],["File 7","616","Rani Mishra",""],["File 7","617","Aayush Bhatnagar",""],["File 7","618","Chhavi Bhatnagar",""],["File 7","619","Milee Mishra",""],["File 7","620","Rohit Bhatnagar",""],["File 7","621","Megha Usrathe",""],["File 7","622","Arya Pokale",""],["File 7","623","Renuka Badekar",""],["File 7","624","Dattatray Kadam",""],["File 7","625","Radhika Thanedar",""],["File 7","626","Ajit Choudhari",""],["File 7","627","Shekhar Swami",""],["File 7","628","Suvarna Sable",""],["File 7","629","Vishakha Valunjkar",""],["File 7","630","Puja Saroj",""],["File 7","631","Helena Matrew",""],["File 7","632","Deepali Jagdhane",""],["File 7","633","Kush Choudhari",""],["File 7","634","Sangita Rasal",""],["File 7","635","Ashish Saraf",""],["File 7","636","Prakash Koli",""],["File 7","637","Rohini Khandagle",""],["File 7","638","Tanishka Tolwant",""],["File 7","639","R. K. Mishra",""],["File 7","640","Abhijeet Sonar",""],["File 7","641","Kalpana Harle",""],["File 7","642","Ashwini Jadhav",""],["File 7","643","Manisha Jagtap",""],["File 7","644","Rutu Kulkarni",""],["File 7","645","Varsha Kulkarni",""],["File 7","646","Sangita Dhale",""],["File 7","647","Jayshree Tamankar",""],["File 7","648","Sathar Vali",""],["File 7","649","Abhijeet Wagh",""],["File 7","650","Yogita Dhale",""],["File 7","651","Vihan Thorat",""],["File 7","652","Mehbub Shaikh",""],["File 7","653","Santosh Rajan",""],["File 7","654","Prajul Chitilkar",""],["File 7","655","Sandip Vidhate",""],["File 7","656","Swadha Kulkarni",""],["File 7","657","Parth Sonavane",""],["File 7","658","Sumant Karnaik",""],["File 7","659","Kavita Kamble",""],["File 7","660","Chaitany Tembe",""],["File 7","661","Sitendra Kumar",""],["File 7","662","Prashant Bhusate",""],["File 7","663","Leena Gupta",""],["File 7","664","Amit Shirsat",""],["File 7","665","Hebba Mathew",""],["File 7","666","Ramesh Potdar",""],["File 7","667","Tushar Ghan",""],["File 7","668","Anuradha Gupta",""],["File 7","669","Ashwini Tarey",""],["File 7","670","Darsh Agarwal",""],["File 7","671","Manoj Bhangade",""],["File 7","672","Shreeja Mishra",""],["File 7","673","Rekha Chitilkar",""],["File 7","674","Atul Gupta",""],["File 7","675","Ansh Sawe",""],["File 7","676","Swanand Jadhav",""],["File 7","677","Tejaswini Jadhav",""],["File 7","678","Sangita Bhandare",""],["File 7","679","Priyanka Sinha",""],["File 7","680","Anju Singrodia",""],["File 7","681","Gitangli Mishra",""],["File 7","682","Ekta Potdar",""],["File 7","683","Ajit Dash",""],["File 7","684","Neha Jirapure",""],["File 7","685","Balaji Billare",""],["File 7","686","Kiyara Shreevastav",""],["File 7","687","Sarswati Nikumbh",""],["File 7","688","Shivraj Bhillare",""],["File 7","689","Anil Kulkarni",""],["File 7","690","Sacheta Kulkarni",""],["File 8","691","Chanda Holkar",""],["File 8","692","Manish Shrivastav",""],["File 8","693","Reshma Bhillara",""],["File 8","694","Sunita Chitlikar",""],["File 8","695","Deepali Chitilkar",""],["File 8","696","Sangita Daloli",""],["File 8","697","Vikas Mishra",""],["File 8","698","Ayaan Mohammad",""],["File 8","699","Suyog Pawar",""],["File 8","700","Khushbu Singh",""],["File 8","701","Vandana Kshirsagar",""],["File 8","702","Sarthak Satyagiri",""],["File 8","703","Suresh Pardhe",""],["File 8","704","Jaywant Jagdhane",""],["File 8","705","Krisha Gupta",""],["File 8","706","Yuvraj Singh",""],["File 8","707","Divya Gore",""],["File 8","708","Ganesh Gujawne",""],["File 8","709","Aasha Adhav",""],["File 8","710","Lata Mulya",""],["File 8","711","Mitali Raje",""],["File 8","712","Akansha Tiwari",""],["File 8","713","Ankita Gaiki",""],["File 8","714","Sitaram Mujumdar",""],["File 8","715","Mohammad Diyan",""],["File 8","716","Purva Tembe",""],["File 8","717","Manali Pote",""],["File 8","718","Aryan Pande",""],["File 8","719","Neelam Kashid",""],["File 8","720","Shashikant Chitikar",""],["File 8","721","Kriti Gupta",""],["File 8","722","Makrand Raje",""],["File 8","723","Milind Nikumbh",""],["File 8","724","Jyoti Mohire",""],["File 8","725","Swara Nikumb",""],["File 8","726","Nayan Deshmukh",""],["File 8","727","Ramchandra Patel",""],["File 8","728","Bhushan Deshmukh",""],["File 8","729","Ankita Gupta",""],["File 8","730","Shweta Pavitram",""],["File 8","731","Suvarna Salokhe",""],["File 8","732","Harshali Rudra",""],["File 8","733","Harleen Chopra",""],["File 8","734","Nilesh Pise",""],["File 8","735","Shraddha Linge",""],["File 8","736","Naitik Rastogi",""],["File 8","737","Ankit Jain",""],["File 8","738","Sheela Sawe",""],["File 8","739","Manju Sinna",""],["File 8","740","Seema Jadhav",""],["File 8","741","Aadya Patil",""],["File 8","742","Shantaram Mote",""],["File 8","743","Abhishek Mohite",""],["File 8","744","Aanand Gore",""],["File 8","745","S. L. Gupta",""],["File 8","746","Sonal Gore",""],["File 8","747","Priti Singh",""],["File 8","748","Swapnil Kulkarni",""],["File 8","749","Rameshwar Rane",""],["File 8","750","Haridas Singh",""],["File 8","751","Omprakash Patel",""],["File 8","752","V. K. Sinha",""],["File 8","753","Saroj Kukreti",""],["File 8","754","Vedanshree Kulkarni",""],["File 8","755","Harsha Jawalekar",""],["File 8","756","Ashish Sawe",""],["File 8","757","Ansh Gore",""],["File 8","758","Avik Surayesh",""],["File 8","759","Aviral Gupta",""],["File 8","760","Priya Kite",""],["File 8","761","Shweta Sane",""],["File 8","762","Pavan Upodhay",""],["File 8","763","Saheba Shekh",""],["File 8","764","Purvika Sinha",""],["File 8","765","Rahul Raje",""],["File 8","766","A. K. Sinha",""],["File 8","767","Sanika Chawan",""],["File 8","768","Abhilasha Suryansh",""],["File 8","769","Ganesh Khedkar",""],["File 8","770","Nimisha Chandre",""],["File 8","771","Atharv Nilambh",""],["File 8","772","Piyasha Khilare",""],["File 8","773","Krushna Galande",""],["File 8","774","Vidya Gaikwad",""],["File 8","775","Rajesh Koli",""],["File 8","776","Deepali Sonar",""],["File 8","777","Dishani Jana","CHECK: Number written unclearly (looks like 7767)"],["File 8","778","Jayveer Singh",""],["File 8","779","Yuvraj Rasal",""],["File 8","780","Vedant Jagdhane","CHECK: Same name as 788"],["File 8","781","Harshil Jain",""],["File 8","782","Manisha Chawan",""],["File 8","783","Aakansha Kulkarni",""],["File 8","784","Advit Kulkarni",""],["File 8","785","Dipanshi Saxena",""],["File 8","786","R. N. Singh",""],["File 8","787","Varsha Kulkarni",""],["File 8","788","Vedant Jagdhane","CHECK: Same name as 780"],["File 8","789","Kavyansh Vyas",""],["File 8","790","Aastha Tamrukar",""],["File 9","791","(Name blank - Case 791)","CHECK: Name blank"],["File 9","792","Jaya Dhage",""],["File 9","793","Kusum Gupta",""],["File 9","794","Harshada Bhave",""],["File 9","795","Gayatri Hangal",""],["File 9","796","H. R. Kalamkar",""],["File 9","797","Suchi Mitthal",""],["File 9","798","Geeta Sunderaj",""],["File 9","799","Mayur Chawan",""],["File 9","800","Abhinav Sharma",""],["File 9","801","Soham A. Thosar","CHECK: Number torn/covered; taken from order"],["File 9","802","Pappu Kumar","CHECK: Number torn/covered; taken from order"],["File 9","803","Ankita Kuldate","CHECK: Number torn/covered; taken from order"],["File 9","804","Shivansh Patil","CHECK: Number torn/covered; taken from order"],["File 9","805","Dhruvi Malsure","CHECK: Number torn/covered; taken from order"],["File 9","806","Ashok Rotle","CHECK: Number torn/covered; taken from order"],["File 9","807","Devesh Negi","CHECK: Number torn/covered; taken from order"],["File 9","808","Abigali Sardh Abrham","CHECK: Number torn/covered; taken from order"],["File 9","809","Jitendra Chavan",""],["File 9","810","Ayub Khan Baugir",""],["File 9","811","Snehlata Pandit",""],["File 9","812","Shubhangi Barne",""],["File 9","813","Chandrashekhar Badude",""],["File 9","814","Rupali Desai",""],["File 9","815","Neeraj Rana",""],["File 9","816","Snigandha Potdar",""],["File 9","817","Shashiprabha Shrivastw",""],["File 9","818","Kanchan Bhati",""],["File 9","819","Khushboo Singh",""],["File 9","820","Dnyaneshwri Dharmik",""],["File 9","821","Santosh Barhme",""],["File 9","822","Rohit Patil",""],["File 9","823","Priyansh",""],["File 9","824","Chaitali Rasal",""],["File 9","825","Satish Desai",""],["File 9","826","Arindam Chedge",""],["File 9","827","Aishwarya Bhambore",""],["File 9","828","Jyoti Chedge",""],["File 9","829","Shilpa Chedge",""],["File 9","830","Anuja Barathe",""],["File 9","831","Priyanka Barathe",""],["File 9","832","Sagar Akarate",""],["File 9","833","Shekhar Vaze",""],["File 9","834","Pravin Ovhal",""],["File 9","835","Narendra Pardeshi",""],["File 9","836","Ishan Mehta",""],["File 9","837","Vinita Salunkhe",""],["File 9","838","Anurag Deshpande",""],["File 9","839","Priti Kolekar",""],["File 9","840","Pratiksha Motewar",""],["File 9","841","Baban Sable",""],["File 9","842","Vinod Bhute",""],["File 9","843","Sonal Lonarkar",""],["File 9","844","Ayushree Lonarkar",""],["File 9","845","Maneka Shivanmkar",""],["File 9","846","Shivani Maneka",""],["File 9","847","Sneha Chagedia",""],["File 9","848","Abhijeet Kulkarni",""],["File 9","849","Priti Barne",""],["File 9","850","Surekha Sali",""],["File 9","851","Sushant Sen",""],["File 9","852","Shamika Sawant",""],["File 9","853","Pratika Pol",""],["File 9","854","Sonal Jain",""],["File 9","855","Vishal Barne",""],["File 9","856","Grishma Potdar",""],["File 9","857","Shete","CHECK: Only one word written"],["File 9","858","Pradnya Ekhe",""],["File 9","859","Anjana Aabir",""],["File 9","860","Padma Atvindwer",""],["File 9","861","Punam Govindar",""],["File 9","862","Usha Sutar",""],["File 9","863","Babita Walmiki",""],["File 9","864","Abhishek Singh",""],["File 9","865","Surbhi Shelke",""],["File 9","866","Ayansh Raulas",""],["File 9","867","Samruddhi Kalamkar",""],["File 9","868","Pooja Walmiki",""],["File 9","869","Sunena Raje",""],["File 9","870","Aksha Kelkar",""],["File 9","871","Rucha Vbale",""],["File 9","872","Govardhan Damodhar",""],["File 9","873","Rohini Kalmkar",""],["File 9","874","Raj Tiwari",""],["File 9","875","Umesh Pande",""],["File 9","876","Shambhavi Kimkar",""],["File 9","877","Dipak Bijwe",""],["File 9","878","Aandi Kalmkar",""],["File 9","879","Kavit Raut",""],["File 9","880","Shripat Kimkar",""],["File 9","881","Ayoaha Padgham","CHECK: Spelling unclear"],["File 9","882","Sandip Patil",""],["File 9","883","Rajni Rauwar","CHECK: Surname unclear"],["File 9","884","Vijay Patil",""],["File 9","885","Sarthak Padgham",""],["File 9","886","Mayur Pande",""],["File 9","887","Shivam Barne",""],["File 9","888","Omkar Kulkarni",""],["File 9","889","Mahadev Padgham",""],["File 9","890","Anay Bhambore",""],["File 9","891","Danika Bhavsar","CHECK: Surname unclear"],["File 9","892","Mrudula Nazu","CHECK: Surname unclear"],["File 9","893","Sakshi Padgham",""],["File 9","894","Gauri Karhalkar",""],["File 9","895","Madhurmita Das",""],["File 9","896","Jayawanti Shribhate",""],["File 9","897","Kuldeep Deshmukh",""],["File 9","898","Aaditya C.A",""],["File 9","899","Manoj Kanojiya",""],["File 9","900","Vaishali Ohad",""],["File 10","901","Sanvi Patil",""],["File 10","902","Swarashree Gundut",""],["File 10","903","Prisha Sarkar",""],["File 10","904","Chandrakant Pansarey",""],["File 10","905","Praneeta Singh",""],["File 10","906","Shalu Sanghavi",""],["File 10","907","Isha Raut",""],["File 10","908","Rakesh Patil","CHECK: Torn page; check name"],["File 10","909","Suhas Tembe","CHECK: Torn page; check name"],["File 10","910","Chandatai Ekay","CHECK: Torn page; check"],["File 10","911","Arya Pande",""],["File 10","912","Swara Singhal",""],["File 10","913","Anita Lapalikar",""],["File 10","914","Manjiri Singhal",""],["File 10","915","Rupesh Wagh",""],["File 10","916","Ganesh Barne",""],["File 10","917","Rajendra Gaikwad",""],["File 10","918","Ashish Tembe",""],["File 10","919","Hiromanrao Jadhav",""],["File 10","920","Mandatai Jadhav",""],["File 10","921","Kamini Negi",""],["File 10","922","Gargi Vbale",""],["File 10","923","Aayesha Wagh",""],["File 10","924","Ovi Sonane",""],["File 10","925","Sher Singh",""],["File 10","926","Mrunalee Kholde",""],["File 10","927","Pruthvi Pamsare",""],["File 10","928","Spana Kalaskar",""],["File 10","929","Aadi Sanghavi",""],["File 10","930","Rudra Jadhav",""],["File 10","931","Manisha Waghmare",""],["File 10","932","Manshree Khedkar",""],["File 10","933","Durwank Raut",""],["File 10","934","Rajiv Kumar",""],["File 10","935","Satish Agle",""],["File 10","936","Srushti Mishra",""],["File 10","937","Pratiksha Rajguru",""],["File 10","938","Shrinidhi Govekar",""],["File 10","939","Meera Shelke",""],["File 10","940","Savita Waghmare",""],["File 10","941","Punam Wagh",""],["File 10","942","Anuja Ekhe",""],["File 10","943","Praneet Singh",""],["File 10","944","Pooja Mishra",""],["File 10","945","Dipti Kulkarni",""],["File 10","946","Dnyanda Kulkarni",""],["File 10","947","Appasaheb Pawar",""],["File 10","948","Pallavi Chavan",""],["File 10","949","Jyoti Kahar",""],["File 10","950","Jija Mahajan","CHECK: Written like 450"],["File 10","951","Manvi Goyal","CHECK: Written like 451"],["File 10","952","Kavya Desai","CHECK: Written like 452"],["File 10","953","Pusti Detroja","CHECK: Written like 453"],["File 10","954","Gaytri Kamble",""],["File 10","955","Vivek Deshpande",""],["File 10","956","Harish Ambapkar",""],["File 10","957","Savita Mali",""],["File 10","958","Sangita Deokar",""],["File 10","959","Tanisha Patil",""],["File 10","960","Sayam Dadhania",""],["File 10","961","Nilimabari Deshmukh",""],["File 10","962","Parag Khokle",""],["File 10","963","Ushatai Padture",""],["File 10","964","Sanay Surana",""],["File 10","965","Anklesha Patil",""],["File 10","967","Balaji Kolhe",""],["File 10","968","Harshal Jain",""],["File 10","969","Asmi Khokle",""],["File 10","970","Deepak Shinde",""],["File 10","971","Arti Surse",""],["File 10","972","Gajanan Savarkar",""],["File 10","973","Mangla Savarkar",""],["File 10","974","Prerak Jain",""],["File 10","975","Adishree Kodi",""],["File 10","976","Reena Dadhania",""],["File 10","977","Imtiyaj",""],["File 10","978","Swapnil Dhore",""],["File 10","979","Shekhar Saxena",""],["File 10","980","Deepashi Saxena",""],["File 10","981","Prisha Vyas",""],["File 10","982","Madhuri Pandit",""],["File 10","983","Sanmati Auati",""],["File 10","984","Vivan Pagar",""],["File 10","985","Sayali Jadhav",""],["File 10","986","Asmita Shivgandha",""],["File 10","987","Snehal Mahajan",""],["File 10","988","Reeyansh Koloskar",""],["File 10","989","Ravindra Phadnis",""],["File 10","990","Surekha Alhaat",""],["File 10","991","Rahul Kedar",""],["File 10","992","Rajubhau Raval",""],["File 10","993","Priya Gupta",""],["File 10","994","Priya Tripati",""],["File 10","995","Tushar Joshi",""],["File 10","996","Amol Ekhe",""],["File 10","997","Kriti Shrivastav",""],["File 10","998","Gangotri Kunwar","CHECK: Torn; check surname"],["File 10","999","Parth Shinde",""],["File 10","1000","Sia Avinash",""],["File 11","1001","Siddhi Sonar",""],["File 11","1002","Samar Sonar",""],["File 11","1003","Yogesh Sonar",""],["File 11","1004","Sonali Sonar",""],["File 11","1005","Shalmati Avait",""],["File 11","1006","Chaitanya Pandit",""],["File 11","1007","Sneha Pandit",""],["File 11","1008","Pooja Kashid",""],["File 11","1009","Nikita Rasal",""],["File 11","1010","Vinod Chaudhari",""],["File 11","1011","Reyansh Dusal",""],["File 11","1012","Amit Dusal",""],["File 11","1013","Saheba Chaudhari",""],["File 11","1014","Umakant Heble",""],["File 11","1015","Rupali Shewalkar",""],["File 11","1016","Ruhi Vaishnav",""],["File 11","1017","Priti Patil",""],["File 11","1018","Isha Shrivastav",""],["File 11","1019","Sangita Dudhule",""],["File 11","1020","Purvika Sinha",""],["File 11","1021","Priyanka Sinha",""],["File 11","1022","Pratiksha Rajguru",""],["File 11","1023","Bhagyashree Kothwde",""],["File 11","1024","Sanika Godekar",""],["File 11","1025","Monila Bardiya",""],["File 11","1026","Raghav Ram",""],["File 11","1027","Shiva Gautam",""],["File 11","1028","Swarashree Gandhi",""],["File 11","1029","Bholanth Sahu",""],["File 11","1030","Padma Kamble",""],["File 11","1031","Nirupama Barbate","CHECK: Cut off in photo"],["File 11","1032","Prem Walmiki",""],["File 11","1033","Gunisha Sharma",""],["File 11","1034","Arjun Dhamdhere",""],["File 11","1035","Aarshiti Govindwar",""],["File 11","1036","Shruti Sahoo",""],["File 11","1037","Savita Rasal",""],["File 11","1038","Shraddha Deshmukh",""],["File 11","1039","Ayansh Varma",""],["File 11","1040","Usha Potdar",""],["File 11","1041","Sayali Theurkar",""],["File 11","1042","Partima Sapkal",""],["File 11","1043","Mandakini Dilpak",""],["File 11","1044","Rudra Sutar",""],["File 11","1045","Arbaz Khan",""],["File 11","1046","Varsha Raulwar",""],["File 11","1047","Smita Salvi",""],["File 11","1048","Gaurav Mishra",""],["File 11","1049","Jyoti Sonar",""],["File 11","1050","Shital Kimkar",""],["File 11","1051","Vikas Nanaware",""],["File 11","1052","Yuvraj Rasal",""],["File 11","1053","Ayushi Lonarkar",""],["File 11","1054","Rudransh Sonar",""],["File 11","1055","Sudhi Gupta",""],["File 11","1056","Bhavana Patil",""],["File 11","1057","Shyam Lonarkar",""],["File 11","1058","Smritimayee Sahoo",""],["File 11","1059","Shashikala Ganjee",""],["File 11","1060","Ankush Desai",""],["File 11","1061","Shivani Manekal",""],["File 11","1062","Shyamsundar Sahoo",""],["File 11","1063","Subhash Kirtane",""],["File 11","1064","Dipali Sonar","CHECK: Cut off in photo"],["File 11","1065","Poonam Govindwar",""],["File 11","1066","Rudhwi Potdar",""],["File 11","1067","Amey Wankhede",""],["File 11","1068","Bharti Wagh",""],["File 11","1069","Jayashri Doifode",""],["File 11","1070","Shobhit Gupta",""],["File 11","1071","Komal Kajari",""],["File 11","1072","Tanvi Govalkar",""],["File 11","1073","Lata Bagal",""],["File 11","1074","Dhananjay Dhoraje",""],["File 11","1075","Mansi Dhoraje",""],["File 11","1076","Anvisha Patil",""],["File 11","1077","Ramkumar",""],["File 11","1078","Ranjita Mahato",""],["File 11","1079","Swapnil Manekar",""],["File 11","1080","Vandana Deshmukh",""],["File 11","1081","Sarika Pawar",""],["File 11","1082","Mayuri Raje",""],["File 11","1083","Balram Deokar",""],["File 11","1084","Atharva Surwas",""],["File 11","1085","Snehal Vaze",""],["File 11","1086","Durvank Rasal",""],["File 11","1087","Dilip Jidkuntalwar",""],["File 11","1088","Anushka Bardiya",""],["File 11","1089","Shravani Survase",""],["File 11","1090","Akansha Shedge",""],["File 11","1091","Minal Sadafale",""],["File 11","1092","Mangesh Potdar",""],["File 11","1093","Narendra Salunkhe",""],["File 11","1094","Jyoti Rathod",""],["File 11","1095","Devansh Salunkhe",""],["File 11","1096","Ravina Kshirsagar",""],["File 11","1097","Swapnil Amrute",""],["File 11","1098","Arnav Pujari",""],["File 11","1099","Pinal Chavan",""],["File 11","1100","Savita Pujari",""],["File 11","1101","Dnyaneshwar Chavan",""],["File 11","1102","Pradip Chaudhari",""],["File 11","1103","Sunanda Potdar",""],["File 11","1104","Anay Pujari",""],["File 11","1105","Rani Amrute",""],["File 11","1106","Shalinitai Amrute",""],["File 11","1107","Amisha Patil",""],["File 11","1108","Pravin Gomsale",""],["File 11","1109","Kavita Thakkar",""],["File 11","1110","Ankita Salve",""],["File 12","1111","A. K. Sinha",""],["File 12","1112","Yuvanshi Pawar",""],["File 12","1113","Rudra Atkar",""],["File 12","1114","Vinaya Govalkar",""],["File 12","1115","Seema Mahajan",""],["File 12","1116","Pranali Nandanwar",""],["File 12","1117","Kartiki Wagh",""],["File 12","1118","Manisha Joshi",""],["File 12","1119","Jyoti Pote",""],["File 12","1120","Mrunali Khokle",""],["File 12","1121","Sanjivni Bhalsingh",""],["File 12","1122","Sayali Mahajan",""],["File 12","1123","Jui Shinde",""],["File 12","1124","Pallavi Sonavne",""],["File 12","1125","Shanta Bhagat",""],["File 12","1126","Divyanshu Mishra",""],["File 12","1127","Shubham Waghmare",""],["File 12","1128","Bhagyashri Mulik",""],["File 12","1129","Sunanda Potdar",""],["File 12","1130","Arjun Parate",""],["File 12","1131","Ridhav Shrivastav",""],["File 12","1132","Sangita Jadhav",""],["File 12","1133","Siddhesh Lonarkar",""],["File 12","1134","Purushottam Mishra",""],["File 12","1135","Shambhavi Mishra",""],["File 12","1136","Arati Mishra",""],["File 12","1137","Gazala",""],["File 12","1138","Archana Yeole",""],["File 12","1139","Puja Watane",""],["File 12","1140","Puja Hanumante",""],["File 12","1141","Rudransh Bhavsal",""],["File 12","1142","Shlok Annapurne",""],["File 12","1143","Kalpana Ahirrao",""],["File 12","1144","Sukrut Sarmokadam",""],["File 12","1145","Mayuri Deshmukh",""],["File 12","1146","Neha Gupta",""],["File 12","1147","Poonam Vyas",""],["File 12","1148","Santosh Rajbhar",""],["File 12","1149","Arjun Parate",""],["File 12","1150","Sangita Pawar",""],["File 12","1151","Mangesh Pawar",""],["File 12","1152","Meena Desai",""],["File 12","1153","Veer Pachore",""],["File 12","1154","Swapnil Potey",""],["File 12","1155","Arjun Karyawar",""],["File 12","1156","Jisha Thakre",""],["File 12","1157","Bhagyashree Biradar",""],["File 12","1158","Tanishka Yeole",""],["File 12","1159","Ashwini Tarey",""],["File 12","1160","Anvisha Yeole",""],["File 12","1161","Mansi Pahire",""],["File 12","1162","Addya Netke",""],["File 12","1163","Satyam Chavan",""],["File 12","1164","Nupur Netke",""],["File 12","1165","Shravya Pachore",""],["File 12","1166","Vidya Ammanagi",""],["File 12","1167","Amol Patil",""]];
+
+    function buildSeedPatients() {
+      const now = new Date().toISOString();
+      return SEED_ROWS.map((r, idx) => ({
+        id: "seed_" + (idx + 1),
+        fileLocation: r[0],
+        caseNumber: r[1],
+        name: r[2],
+        notes: r[3],
+        createdAt: now
+      }));
+    }
+
+    let patients = [];
+    let filterCheckOnly = false;
+    let visits = [];
+    let parsedImportRows = [];
+    let parsedRestoreRows = [];
+    let toastTimer = null;
+    let lastUndoAction = null;
+    let confirmCallback = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.patients);
+        if (raw === null) {
+          patients = buildSeedPatients();
+          localStorage.setItem(STORAGE_KEYS.patients, JSON.stringify(patients));
+        } else {
+          patients = JSON.parse(raw || "[]");
+          if (!Array.isArray(patients)) patients = [];
+        }
+      } catch {
+        patients = buildSeedPatients();
+      }
+      try {
+        visits = JSON.parse(localStorage.getItem(STORAGE_KEYS.visits) || "[]");
+        if (!Array.isArray(visits)) visits = [];
+      } catch {
+        visits = [];
+      }
+    }
+
+    function savePatients() {
+      localStorage.setItem(STORAGE_KEYS.patients, JSON.stringify(patients));
+      updateHeaderCount();
+    }
+
+    function saveVisits() {
+      localStorage.setItem(STORAGE_KEYS.visits, JSON.stringify(visits));
+      updateTodayBadge();
+    }
+
+    function makeId() {
+      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    // Simple deterministic hash that works offline on file:// without crypto.subtle
+    function hashPassword(str) {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+    }
+
+    // ==============================
+    // PASSWORD / LOCK SCREEN
+    // ==============================
+    function initLockScreen() {
+      const savedHash = localStorage.getItem(STORAGE_KEYS.pwHash);
+      const isFirstTime = !savedHash;
+
+      document.getElementById("lockTitle").textContent = isFirstTime
+        ? "Set Clinic Password"
+        : "Aditya Homeopathic Clinic";
+      document.getElementById("lockSubtitle").textContent = isFirstTime
+        ? "Create a simple password to protect your patient records."
+        : "Enter your password to open records.";
+      document.getElementById("lockSubmitBtn").textContent = isFirstTime
+        ? "Save Password & Open"
+        : "Unlock";
+
+      document.getElementById("confirmPwGroup").classList.toggle("hidden", !isFirstTime);
+      document.getElementById("firstTimeNote").classList.toggle("hidden", !isFirstTime);
+      document.getElementById("lockError").classList.add("hidden");
+      document.getElementById("lockPassword").value = "";
+      document.getElementById("lockPasswordConfirm").value = "";
+    }
+
+    function togglePwVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "Hide";
+      } else {
+        input.type = "password";
+        btn.textContent = "Show";
+      }
+    }
+
+    document.getElementById("lockForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const pw = document.getElementById("lockPassword").value;
+      const errEl = document.getElementById("lockError");
+      const savedHash = localStorage.getItem(STORAGE_KEYS.pwHash);
+
+      if (!savedHash) {
+        const confirmPw = document.getElementById("lockPasswordConfirm").value;
+        if (!pw.trim()) {
+          errEl.textContent = "Please enter a password.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (pw !== confirmPw) {
+          errEl.textContent = "Passwords do not match. Please try again.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.pwHash, hashPassword(pw));
+        unlockApp();
+      } else {
+        if (hashPassword(pw) === savedHash) {
+          unlockApp();
+        } else {
+          errEl.textContent = "Wrong password. Please try again.";
+          errEl.classList.remove("hidden");
+          document.getElementById("lockPassword").select();
+        }
+      }
+    });
+
+    function unlockApp() {
+      loadData();
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      updateHeaderCount();
+      updateTodayBadge();
+      renderSearchResults();
+      renderTodayList();
+    }
+
+    function lockApp() {
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+      initLockScreen();
+    }
+
+    document.getElementById("changePwForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const oldPw = document.getElementById("oldPw").value;
+      const newPw = document.getElementById("newPw").value;
+      const savedHash = localStorage.getItem(STORAGE_KEYS.pwHash);
+
+      if (hashPassword(oldPw) !== savedHash) {
+        showToast("Current password is wrong.");
+        return;
+      }
+      if (!newPw.trim()) {
+        showToast("New password cannot be empty.");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.pwHash, hashPassword(newPw));
+      document.getElementById("oldPw").value = "";
+      document.getElementById("newPw").value = "";
+      showToast("Password updated!");
+    });
+
+    // ==============================
+    // NAVIGATION
+    // ==============================
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["search", "today", "import", "backup"].forEach(name => {
+        document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
+      });
+      if (tabName === "today") renderTodayList();
+      if (tabName === "search") renderSearchResults();
+    }
+
+    function updateHeaderCount() {
+      const n = patients.length;
+      document.getElementById("headerCount").textContent =
+        n === 1 ? "1 patient saved" : n + " patients saved";
+    }
+
+    // ==============================
+    // SEARCH & RENDER PATIENTS
+    // ==============================
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", function () {
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !this.value);
+      renderSearchResults();
+    });
+
+    function clearSearch() {
+      searchInput.value = "";
+      filterCheckOnly = false;
+      document.getElementById("fileFilterSelect").value = "";
+      updateCheckBtnUI();
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      renderSearchResults();
+      searchInput.focus();
+    }
+
+    function updateFileFilterOptions() {
+      const select = document.getElementById("fileFilterSelect");
+      if (!select) return;
+      const currentVal = select.value;
+      const files = Array.from(new Set(patients.map(p => (p.fileLocation || "").trim()).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+      select.innerHTML = '<option value="">All Files</option>' +
+        files.map(f => `<option value="${escapeAttr(f)}">${escapeHtml(f)}</option>`).join("");
+      if (files.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function toggleCheckFilter() {
+      filterCheckOnly = !filterCheckOnly;
+      updateCheckBtnUI();
+      renderSearchResults();
+    }
+
+    function updateCheckBtnUI() {
+      const btn = document.getElementById("filterCheckBtn");
+      const count = patients.filter(p => (p.notes || "").includes("CHECK:")).length;
+      btn.textContent = filterCheckOnly ? "Showing To Check (" + count + ") ✕" : "⚠️ To Check (" + count + ")";
+      btn.className = filterCheckOnly ? "btn-primary" : "btn-secondary";
+    }
+
+    function normalizeText(str) {
+      return String(str || "").toLowerCase().trim();
+    }
+
+    function renderSearchResults() {
+      const query = normalizeText(searchInput.value);
+      const container = document.getElementById("patientResults");
+      const stats = document.getElementById("searchStats");
+
+      if (patients.length === 0) {
+        stats.textContent = "";
+        container.innerHTML = `
+          <div class="card empty-state">
+            <div style="font-size:36px; margin-bottom:8px;">📂</div>
+            <strong>No patients yet</strong>
+            <p>Tap <strong>Add New Patient</strong> or <strong>Paste List</strong> to add your records.</p>
+          </div>
+        `;
+        return;
+      }
+
+      updateCheckBtnUI();
+      updateFileFilterOptions();
+      const selectedFile = document.getElementById("fileFilterSelect").value;
+      let filtered = patients;
+      if (selectedFile) {
+        filtered = filtered.filter(p => (p.fileLocation || "").trim() === selectedFile);
+      }
+      if (filterCheckOnly) {
+        filtered = filtered.filter(p => (p.notes || "").includes("CHECK:"));
+      }
+      if (query) {
+        const terms = query.split(/\s+/).filter(Boolean);
+        filtered = filtered.filter(p => {
+          const haystack = normalizeText(p.name + " " + p.caseNumber + " " + (p.fileLocation || "") + " " + (p.notes || ""));
+          return terms.every(t => haystack.includes(t));
+        });
+      }
+
+      // Sort by case number (numeric-aware) or name
+      const sorted = [...filtered].sort((a, b) =>
+        String(a.caseNumber).localeCompare(String(b.caseNumber), undefined, { numeric: true, sensitivity: "base" })
+      );
+
+      const maxShow = 100;
+      const shown = sorted.slice(0, maxShow);
+
+      if (query) {
+        stats.textContent = `Found ${filtered.length} matching patient${filtered.length === 1 ? "" : "s"}` +
+          (filtered.length > maxShow ? ` (showing first ${maxShow})` : "");
+      } else {
+        stats.textContent = `Showing ${shown.length} of ${patients.length} patients`;
+      }
+
+      if (shown.length === 0) {
+        container.innerHTML = `
+          <div class="card empty-state">
+            <strong>No matching patient found</strong>
+            <p>Try a shorter spelling or tap <strong>Add New Patient</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = shown.map(p => `
+        <div class="patient-card">
+          <div class="patient-header">
+            <div>
+              <div class="patient-name">${escapeHtml(p.name)}</div>
+              <div class="patient-meta">
+                <span class="pill pill-case">Case #${escapeHtml(p.caseNumber)}</span>
+                <span class="pill pill-file">📁 ${escapeHtml(p.fileLocation || "No file set")}</span>
+              </div>
+            </div>
+          </div>
+          ${p.notes ? `<div class="patient-notes ${p.notes.includes("CHECK:") ? "is-check" : ""}">${p.notes.includes("CHECK:") ? "⚠️" : "📝"} ${escapeHtml(p.notes)}</div>` : ""}
+          <div class="patient-actions">
+            <button type="button" class="btn-success btn-sm" onclick="markVisit('${p.id}', 'New')">
+              ➕ New
+            </button>
+            <button type="button" class="btn-followup btn-sm" onclick="markVisit('${p.id}', 'Follow-up')">
+              🔁 Follow-up
+            </button>
+            <button type="button" class="btn-secondary btn-sm edit-btn" onclick="openEditModal('${p.id}')">
+              ✏️ Edit
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ==============================
+    // SUGGEST CASE NUMBER & DUPLICATES
+    // ==============================
+    function suggestNextCaseNumber() {
+      if (patients.length === 0) return "1";
+      const nums = [];
+      for (const p of patients) {
+        const raw = String(p.caseNumber || "").trim();
+        const match = raw.match(/^(.*?)(\d+)$/);
+        if (match) {
+          const num = parseInt(match[2], 10);
+          if (!isNaN(num)) nums.push({ num, prefix: match[1] });
+        }
+      }
+      if (nums.length === 0) return String(patients.length + 1);
+      nums.sort((a, b) => b.num - a.num);
+      let best = nums[0];
+      for (let i = 0; i < nums.length - 1; i++) {
+        if (nums[i].num - nums[i + 1].num > 1000) {
+          best = nums[i + 1];
+        } else {
+          break;
+        }
+      }
+      return best.prefix + String(best.num + 1);
+    }
+
+    function checkDuplicates(name, caseNum, excludeId) {
+      const cleanName = normalizeText(name);
+      const cleanCase = normalizeText(caseNum);
+      const warnings = [];
+
+      if (cleanCase) {
+        const caseMatch = patients.find(
+          p => p.id !== excludeId && normalizeText(p.caseNumber) === cleanCase
+        );
+        if (caseMatch) {
+          warnings.push(
+            `Case #${caseMatch.caseNumber} is already used by "${caseMatch.name}" (${caseMatch.fileLocation || "No file"}).`
+          );
+        }
+      }
+
+      if (cleanName) {
+        const nameMatch = patients.find(
+          p => p.id !== excludeId && normalizeText(p.name) === cleanName
+        );
+        if (nameMatch) {
+          warnings.push(
+            `A patient named "${nameMatch.name}" already exists (Case #${nameMatch.caseNumber}, ${nameMatch.fileLocation || "No file"}).`
+          );
+        }
+      }
+
+      return warnings;
+    }
+
+    function updateDuplicateBanner() {
+      const excludeId = document.getElementById("editPatientId").value || null;
+      const name = document.getElementById("patientNameInput").value;
+      const caseNum = document.getElementById("caseNumberInput").value;
+      const warnings = checkDuplicates(name, caseNum, excludeId);
+      const banner = document.getElementById("duplicateWarning");
+
+      if (warnings.length > 0) {
+        banner.innerHTML = "⚠️ <strong>Possible Duplicate:</strong><br>" + warnings.map(escapeHtml).join("<br>");
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("patientNameInput").addEventListener("input", updateDuplicateBanner);
+    document.getElementById("caseNumberInput").addEventListener("input", updateDuplicateBanner);
+
+    function renderFileChips() {
+      const counts = {};
+      for (const p of patients) {
+        const f = (p.fileLocation || "").trim();
+        if (f) counts[f] = (counts[f] || 0) + 1;
+      }
+      const topFiles = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([name]) => name);
+
+      const wrap = document.getElementById("recentFilesChips");
+      wrap.innerHTML = topFiles.map(f =>
+        `<button type="button" class="chip" onclick="pickFileChip('${escapeAttr(f)}')">${escapeHtml(f)}</button>`
+      ).join("");
+    }
+
+    function pickFileChip(val) {
+      document.getElementById("fileLocationInput").value = val;
+    }
+
+    // ==============================
+    // ADD / EDIT / DELETE PATIENT
+    // ==============================
+    function openAddModal() {
+      document.getElementById("patientModalTitle").textContent = "Add New Patient";
+      document.getElementById("editPatientId").value = "";
+      document.getElementById("patientNameInput").value = "";
+      const suggested = suggestNextCaseNumber();
+      document.getElementById("caseNumberInput").value = suggested;
+      document.getElementById("suggestedCaseHint").textContent = "Suggested next number: " + suggested;
+      document.getElementById("fileLocationInput").value = "";
+      document.getElementById("patientNotesInput").value = "";
+      document.getElementById("addVisitCheckboxWrap").classList.remove("hidden");
+      document.getElementById("markNewVisitOnAdd").checked = true;
+      document.getElementById("deleteInModalBtn").classList.add("hidden");
+      document.getElementById("duplicateWarning").classList.add("hidden");
+      renderFileChips();
+      document.getElementById("patientModalBackdrop").classList.remove("hidden");
+      document.getElementById("patientNameInput").focus();
+    }
+
+    function openEditModal(id) {
+      const p = patients.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("patientModalTitle").textContent = "Edit Patient";
+      document.getElementById("editPatientId").value = p.id;
+      document.getElementById("patientNameInput").value = p.name;
+      document.getElementById("caseNumberInput").value = p.caseNumber;
+      document.getElementById("suggestedCaseHint").textContent = "";
+      document.getElementById("fileLocationInput").value = p.fileLocation || "";
+      document.getElementById("patientNotesInput").value = p.notes || "";
+      document.getElementById("addVisitCheckboxWrap").classList.add("hidden");
+      document.getElementById("deleteInModalBtn").classList.remove("hidden");
+      renderFileChips();
+      updateDuplicateBanner();
+      document.getElementById("patientModalBackdrop").classList.remove("hidden");
+    }
+
+    function closePatientModal() {
+      document.getElementById("patientModalBackdrop").classList.add("hidden");
+    }
+
+    document.getElementById("patientForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const id = document.getElementById("editPatientId").value;
+      const name = document.getElementById("patientNameInput").value.trim();
+      const caseNumber = document.getElementById("caseNumberInput").value.trim();
+      const fileLocation = document.getElementById("fileLocationInput").value.trim();
+      const notes = document.getElementById("patientNotesInput").value.trim();
+
+      if (!name || !caseNumber) {
+        showToast("Please enter both Name and Case Number.");
+        return;
+      }
+
+      if (id) {
+        const idx = patients.findIndex(x => x.id === id);
+        if (idx !== -1) {
+          patients[idx] = {
+            ...patients[idx],
+            name,
+            caseNumber,
+            fileLocation,
+            notes
+          };
+          // Keep visit history in sync when a patient record is edited
+          let visitsChanged = false;
+          visits.forEach(v => {
+            if (v.patientId === id) {
+              v.patientName = name;
+              v.caseNumber = caseNumber;
+              v.fileLocation = fileLocation;
+              visitsChanged = true;
+            }
+          });
+          if (visitsChanged) saveVisits();
+          savePatients();
+          closePatientModal();
+          renderSearchResults();
+          renderTodayList();
+          showToast("Patient updated!");
+        }
+      } else {
+        const newPatient = {
+          id: makeId(),
+          name,
+          caseNumber,
+          fileLocation,
+          notes,
+          createdAt: new Date().toISOString()
+        };
+        patients.push(newPatient);
+        savePatients();
+
+        if (document.getElementById("markNewVisitOnAdd").checked) {
+          logVisitRecord(newPatient, "New");
+        }
+
+        closePatientModal();
+        renderSearchResults();
+        showToast("Added " + name + " (Case #" + caseNumber + ")");
+      }
+    });
+
+    function askDeleteCurrent() {
+      const id = document.getElementById("editPatientId").value;
+      const p = patients.find(x => x.id === id);
+      if (!p) return;
+
+      openConfirmModal(
+        "Delete Patient?",
+        `Are you sure you want to delete "${p.name}" (Case #${p.caseNumber})? This cannot be undone.`,
+        "Yes, Delete",
+        function () {
+          patients = patients.filter(x => x.id !== id);
+          savePatients();
+          closePatientModal();
+          renderSearchResults();
+          showToast("Deleted " + p.name);
+        }
+      );
+    }
+
+    function openConfirmModal(title, message, btnText, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      document.getElementById("confirmActionBtn").textContent = btnText;
+      confirmCallback = onConfirm;
+      document.getElementById("confirmModalBackdrop").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModalBackdrop").classList.add("hidden");
+      confirmCallback = null;
+    }
+
+    document.getElementById("confirmActionBtn").addEventListener("click", function () {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    // ==============================
+    // VISITS (NEW / FOLLOW-UP)
+    // ==============================
+    function getLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function logVisitRecord(patient, visitType) {
+      const now = new Date();
+      const visit = {
+        id: makeId(),
+        patientId: patient.id,
+        patientName: patient.name,
+        caseNumber: patient.caseNumber,
+        fileLocation: patient.fileLocation || "",
+        visitType: visitType,
+        timestamp: now.toISOString(),
+        dateKey: getLocalDateKey(now)
+      };
+      visits.unshift(visit);
+      saveVisits();
+      return visit;
+    }
+
+    function markVisit(patientId, visitType) {
+      const p = patients.find(x => x.id === patientId);
+      if (!p) return;
+      const visit = logVisitRecord(p, visitType);
+      const timeStr = formatTime(visit.timestamp);
+      showToast(`Marked ${visitType} for ${p.name} (${timeStr})`, function () {
+        visits = visits.filter(v => v.id !== visit.id);
+        saveVisits();
+        renderTodayList();
+      });
+    }
+
+    function getTodaysVisits() {
+      const todayKey = getLocalDateKey(new Date());
+      return visits.filter(v => v.dateKey === todayKey);
+    }
+
+    function updateTodayBadge() {
+      document.getElementById("todayBadge").textContent = getTodaysVisits().length;
+    }
+
+    function formatDateTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) +
+        " • " +
+        d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    }
+
+    function formatTime(iso) {
+      return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    }
+
+    function renderTodayList() {
+      const today = getTodaysVisits();
+      const now = new Date();
+      document.getElementById("todayDateLabel").textContent =
+        now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+      const newCount = today.filter(v => v.visitType === "New").length;
+      const followCount = today.filter(v => v.visitType === "Follow-up").length;
+
+      document.getElementById("todayTotalNum").textContent = today.length;
+      document.getElementById("todayNewNum").textContent = newCount;
+      document.getElementById("todayFollowupNum").textContent = followCount;
+
+      const listEl = document.getElementById("todayList");
+      if (today.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <strong>No visits marked today yet</strong>
+            <p>Search for a patient and tap <strong>New</strong> or <strong>Follow-up</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = today.map(v => `
+        <div class="patient-card" style="box-shadow:none;">
+          <div class="patient-header">
+            <div>
+              <div class="patient-name" style="font-size:18px;">${escapeHtml(v.patientName)}</div>
+              <div class="patient-meta">
+                <span class="pill ${v.visitType === "New" ? "pill-new" : "pill-followup"}">${escapeHtml(v.visitType)}</span>
+                <span class="pill pill-case">Case #${escapeHtml(v.caseNumber)}</span>
+                ${v.fileLocation ? `<span class="pill pill-file">📁 ${escapeHtml(v.fileLocation)}</span>` : ""}
+              </div>
+              <div class="hint" style="margin-top:6px;">🕒 ${escapeHtml(formatDateTime(v.timestamp))}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-secondary btn-sm" onclick="toggleVisitType('${v.id}')">Switch</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="openEditModal('${v.patientId}')">✏️ Edit</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="askRemoveVisit('${v.id}')">Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleVisitType(visitId) {
+      const v = visits.find(x => x.id === visitId);
+      if (!v) return;
+      v.visitType = v.visitType === "New" ? "Follow-up" : "New";
+      saveVisits();
+      renderTodayList();
+      showToast(`Changed ${v.patientName} to ${v.visitType}`);
+    }
+
+    function askRemoveVisit(visitId) {
+      const v = visits.find(x => x.id === visitId);
+      if (!v) return;
+      openConfirmModal(
+        "Remove Visit?",
+        `Remove "${v.patientName}" (${v.visitType}) from today's list?`,
+        "Yes, Remove",
+        function () {
+          visits = visits.filter(x => x.id !== visitId);
+          saveVisits();
+          renderTodayList();
+          showToast("Visit removed.");
+        }
+      );
+    }
+
+    // ==============================
+    // PASTE LIST / BULK IMPORT
+    // ==============================
+    function parsePastedLine(line, defaultFile) {
+      let parts = [];
+      if (line.includes("\t")) {
+        parts = line.split("\t");
+      } else if (line.includes(",")) {
+        parts = line.split(",");
+      } else if (line.includes("|")) {
+        parts = line.split("|");
+      } else if (line.includes(" - ")) {
+        parts = line.split(" - ");
+      } else {
+        parts = [line];
+      }
+
+      parts = parts.map(s => s.trim()).filter(Boolean);
+      if (parts.length === 0) return null;
+
+      let name = "";
+      let caseNumber = "";
+      let fileLocation = defaultFile;
+
+      if (parts.length === 1) {
+        name = parts[0];
+      } else if (parts.length === 2) {
+        // Detect if first part looks like a case number
+        if (/^\d+[a-zA-Z-]*$/.test(parts[0]) || /^cp[- ]?\d+/i.test(parts[0])) {
+          caseNumber = parts[0];
+          name = parts[1];
+        } else {
+          name = parts[0];
+          caseNumber = parts[1];
+        }
+      } else {
+        if (/^\d+[a-zA-Z-]*$/.test(parts[0]) || /^cp[- ]?\d+/i.test(parts[0])) {
+          caseNumber = parts[0];
+          name = parts[1];
+          fileLocation = parts[2] || defaultFile;
+        } else {
+          name = parts[0];
+          caseNumber = parts[1];
+          fileLocation = parts[2] || defaultFile;
+        }
+      }
+
+      const existingCase = caseNumber && patients.some(
+        p => normalizeText(p.caseNumber) === normalizeText(caseNumber)
+      );
+
+      let status = "Ready";
+      if (!name || !caseNumber) {
+        status = "Missing Name/Case #";
+      } else if (existingCase) {
+        status = "Duplicate Case #";
+      }
+
+      return { name, caseNumber, fileLocation, status };
+    }
+
+    function previewImport() {
+      const text = document.getElementById("importTextarea").value;
+      const defaultFile = document.getElementById("defaultImportFile").value.trim();
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      if (lines.length === 0) {
+        showToast("Please paste at least one line first.");
+        return;
+      }
+
+      parsedImportRows = lines.map(l => parsePastedLine(l, defaultFile)).filter(Boolean);
+
+      const readyCount = parsedImportRows.filter(r => r.status === "Ready").length;
+      const dupCount = parsedImportRows.filter(r => r.status === "Duplicate Case #").length;
+      const invalidCount = parsedImportRows.filter(r => r.status === "Missing Name/Case #").length;
+
+      document.getElementById("importSummary").textContent =
+        `Found ${parsedImportRows.length} lines: ${readyCount} ready, ${dupCount} duplicate case #, ${invalidCount} incomplete.`;
+
+      document.getElementById("importPreviewBody").innerHTML = parsedImportRows.map(r => `
+        <tr>
+          <td>${escapeHtml(r.name || "—")}</td>
+          <td>${escapeHtml(r.caseNumber || "—")}</td>
+          <td>${escapeHtml(r.fileLocation || "—")}</td>
+          <td><strong>${escapeHtml(r.status)}</strong></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("importPreviewArea").classList.remove("hidden");
+    }
+
+    function clearImport() {
+      document.getElementById("importTextarea").value = "";
+      document.getElementById("importPreviewArea").classList.add("hidden");
+      parsedImportRows = [];
+    }
+
+    function runImport() {
+      const skipDup = document.getElementById("skipDuplicateImport").checked;
+      let added = 0;
+      const nowIso = new Date().toISOString();
+
+      for (const r of parsedImportRows) {
+        if (!r.name || !r.caseNumber) continue;
+        if (skipDup && r.status === "Duplicate Case #") continue;
+
+        patients.push({
+          id: makeId(),
+          name: r.name,
+          caseNumber: r.caseNumber,
+          fileLocation: r.fileLocation || "",
+          notes: "",
+          createdAt: nowIso
+        });
+        added++;
+      }
+
+      savePatients();
+      clearImport();
+      renderSearchResults();
+      showToast(`Imported ${added} patient record${added === 1 ? "" : "s"}!`);
+      switchTab("search");
+    }
+
+    // ==============================
+    // CSV BACKUP & RESTORE
+    // ==============================
+    function csvEscape(val) {
+      const s = String(val ?? "");
+      if (/[",\r\n]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function downloadCSV(filename, rows) {
+      const csvContent = rows.map(r => r.map(csvEscape).join(",")).join("\r\n");
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadPatientsCSV() {
+      const rows = [["Case Number", "Name", "File Location", "Notes", "Created At"]];
+      for (const p of patients) {
+        rows.push([p.caseNumber, p.name, p.fileLocation || "", p.notes || "", p.createdAt || ""]);
+      }
+      const dateStr = getLocalDateKey(new Date());
+      downloadCSV(`clinic-patients-backup-${dateStr}.csv`, rows);
+      showToast("Patient backup downloaded!");
+    }
+
+    function downloadVisitsCSV() {
+      const rows = [["Date & Time", "Visit Type", "Patient Name", "Case Number", "File Location"]];
+      for (const v of visits) {
+        rows.push([formatDateTime(v.timestamp), v.visitType, v.patientName, v.caseNumber, v.fileLocation || ""]);
+      }
+      const dateStr = getLocalDateKey(new Date());
+      downloadCSV(`clinic-visits-${dateStr}.csv`, rows);
+      showToast("Visit history downloaded!");
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      const clean = text.replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < clean.length; i++) {
+        const c = clean[i];
+        if (inQuotes) {
+          if (c === '"' && clean[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else if (c === '"') {
+            inQuotes = false;
+          } else {
+            field += c;
+          }
+        } else {
+          if (c === '"') {
+            inQuotes = true;
+          } else if (c === ",") {
+            row.push(field);
+            field = "";
+          } else if (c === "\r") {
+            // ignore
+          } else if (c === "\n") {
+            row.push(field);
+            if (row.some(cell => cell.trim() !== "")) rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += c;
+          }
+        }
+      }
+      row.push(field);
+      if (row.some(cell => cell.trim() !== "")) rows.push(row);
+      return rows;
+    }
+
+    document.getElementById("restoreFileInput").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const rows = parseCSV(evt.target.result || "");
+        if (rows.length < 2) {
+          showToast("This CSV file has no patient rows.");
+          return;
+        }
+
+        const header = rows[0].map(h => normalizeText(h));
+        const caseIdx = header.findIndex(h => h.includes("case"));
+        const nameIdx = header.findIndex(h => h.includes("name"));
+        const fileIdx = header.findIndex(h => h.includes("file"));
+        const notesIdx = header.findIndex(h => h.includes("note"));
+
+        const cIdx = caseIdx !== -1 ? caseIdx : 0;
+        const nIdx = nameIdx !== -1 ? nameIdx : 1;
+        const fIdx = fileIdx !== -1 ? fileIdx : 2;
+        const noIdx = notesIdx !== -1 ? notesIdx : 3;
+
+        parsedRestoreRows = rows.slice(1).map(r => ({
+          id: makeId(),
+          caseNumber: (r[cIdx] || "").trim(),
+          name: (r[nIdx] || "").trim(),
+          fileLocation: (r[fIdx] || "").trim(),
+          notes: (r[noIdx] || "").trim(),
+          createdAt: new Date().toISOString()
+        })).filter(r => r.name && r.caseNumber);
+
+        const box = document.getElementById("restorePreview");
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="alert alert-info">
+            Found <strong>${parsedRestoreRows.length}</strong> patient records in this backup file.
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" style="flex:1;" onclick="applyRestore('merge')">
+              Add New &amp; Keep Current
+            </button>
+            <button type="button" class="btn-danger" style="flex:1;" onclick="askReplaceRestore()">
+              Replace All Records
+            </button>
+          </div>
+        `;
+      };
+      reader.readAsText(file);
+    });
+
+    function applyRestore(mode) {
+      if (mode === "replace") {
+        patients = parsedRestoreRows;
+        savePatients();
+        showToast(`Restored ${patients.length} records (replaced all).`);
+      } else {
+        const existingCases = new Set(patients.map(p => normalizeText(p.caseNumber)));
+        let added = 0;
+        for (const r of parsedRestoreRows) {
+          if (!existingCases.has(normalizeText(r.caseNumber))) {
+            patients.push(r);
+            existingCases.add(normalizeText(r.caseNumber));
+            added++;
+          }
+        }
+        savePatients();
+        showToast(`Added ${added} new records from backup.`);
+      }
+      document.getElementById("restorePreview").classList.add("hidden");
+      document.getElementById("restoreFileInput").value = "";
+      renderSearchResults();
+    }
+
+    function askReplaceRestore() {
+      openConfirmModal(
+        "Replace All Records?",
+        `This will erase your current ${patients.length} records and replace them with the ${parsedRestoreRows.length} records from the backup file.`,
+        "Yes, Replace All",
+        function () {
+          applyRestore("replace");
+        }
+      );
+    }
+
+    // ==============================
+    // HELPERS & TOAST
+    // ==============================
+    function showToast(msg, undoFn) {
+      const toast = document.getElementById("toast");
+      const undoBtn = document.getElementById("toastUndoBtn");
+      document.getElementById("toastText").textContent = msg;
+
+      if (undoFn) {
+        lastUndoAction = undoFn;
+        undoBtn.classList.remove("hidden");
+      } else {
+        lastUndoAction = null;
+        undoBtn.classList.add("hidden");
+      }
+
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 4000);
+    }
+
+    document.getElementById("toastUndoBtn").addEventListener("click", function () {
+      if (lastUndoAction) {
+        lastUndoAction();
+        lastUndoAction = null;
+        document.getElementById("toast").classList.add("hidden");
+        showToast("Undone!");
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Initialize on load
+    initLockScreen();
+  </script>
+</body>
+</html>
