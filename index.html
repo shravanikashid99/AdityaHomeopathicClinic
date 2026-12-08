@@ -368,10 +368,55 @@
     /* Navigation Tabs */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin-bottom: 16px;
     }
+
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .reg-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .month-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .reg-suggest {
+      background: var(--primary-light);
+      border: 1px solid #b5dada;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .app-header, .nav-tabs, .no-print, #lockScreen, .toast, .modal-backdrop { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .print-only-header { display: block !important; margin-bottom: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+      th, td { border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 13px; }
+    }
+
+    .print-only-header { display: none; }
 
     .nav-tab {
       background: #fff;
@@ -819,6 +864,9 @@
         <button type="button" class="nav-tab" data-tab="today" onclick="switchTab('today')">
           📋 Today <span class="badge" id="todayBadge">0</span>
         </button>
+        <button type="button" class="nav-tab" data-tab="register" onclick="switchTab('register')">
+          📖 Register
+        </button>
         <button type="button" class="nav-tab" data-tab="import" onclick="switchTab('import')">
           📥 Paste List
         </button>
@@ -902,6 +950,95 @@
         </div>
       </section>
 
+      <!-- TAB 2B: DAILY REGISTER & MONTHLY REPORT -->
+      <section id="tab-register" class="hidden">
+        <div class="card no-print">
+          <h2 id="regFormTitle" style="margin:0 0 12px; font-size:20px;">Add Daily Register Entry</h2>
+          <div id="regSuggestBox" class="reg-suggest hidden"></div>
+
+          <form id="registerForm">
+            <input type="hidden" id="regEditId" />
+            <div class="reg-grid">
+              <div class="form-group">
+                <label for="regSrNo">Sr. No. *</label>
+                <input type="text" id="regSrNo" required placeholder="e.g. 1" />
+              </div>
+              <div class="form-group">
+                <label for="regDate">Date *</label>
+                <input type="date" id="regDate" required style="width:100%; font-family:inherit; font-size:17px; padding:11px 14px; min-height:48px; border:2px solid var(--border); border-radius:10px; background:#fff; color:var(--text);" />
+              </div>
+              <div class="form-group">
+                <label for="regVisitType">New / Follow-up *</label>
+                <select id="regVisitType" required>
+                  <option value="New">New</option>
+                  <option value="Follow-up">Follow-up</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="regName">Patient Name *</label>
+                <input type="text" id="regName" required placeholder="Type patient name" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="regCaseNo">Case No.</label>
+                <input type="text" id="regCaseNo" placeholder="e.g. 1168" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="regPhone">Phone No.</label>
+                <input type="text" id="regPhone" placeholder="e.g. 9876543210" inputmode="tel" />
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+              <button type="submit" id="regSubmitBtn" class="btn-primary" style="flex:1;">➕ Save to Register</button>
+              <button type="button" id="regCancelEditBtn" class="btn-secondary hidden" onclick="resetRegisterForm()">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="print-only-header">
+            <h2 style="margin:0;">Aditya Homeopathic Clinic — Monthly Register Report</h2>
+            <div id="printMonthLabel" style="font-size:14px; color:#334155;"></div>
+          </div>
+
+          <div class="no-print">
+            <h2 style="margin:0 0 10px; font-size:20px;">Month-to-Month Register &amp; Report</h2>
+            <div class="month-bar">
+              <button type="button" class="btn-secondary btn-sm" onclick="shiftRegisterMonth(-1)">◀ Prev</button>
+              <input type="month" id="registerMonthInput" style="width:auto; min-height:42px; padding:6px 12px; font-size:16px; border:2px solid var(--border); border-radius:10px;" onchange="onRegisterMonthChange()" />
+              <button type="button" class="btn-secondary btn-sm" onclick="shiftRegisterMonth(1)">Next ▶</button>
+              <select id="regTypeFilter" class="filter-select" onchange="renderRegisterTable()">
+                <option value="">All (New &amp; Follow-up)</option>
+                <option value="New">New Only</option>
+                <option value="Follow-up">Follow-up Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="summary-boxes">
+            <div class="summary-box">
+              <div class="summary-num" id="regMonthTotal">0</div>
+              <div class="summary-label">Month Total</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-num" style="color:var(--success);" id="regMonthNew">0</div>
+              <div class="summary-label">New</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-num" style="color:var(--followup);" id="regMonthFollowup">0</div>
+              <div class="summary-label">Follow-up</div>
+            </div>
+          </div>
+
+          <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <button type="button" class="btn-primary btn-sm" onclick="downloadMonthlyRegisterCSV()">⬇️ Download Month Report (CSV)</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="printMonthlyRegister()">🖨️ Print Month Report</button>
+          </div>
+
+          <div id="registerTableWrap"></div>
+        </div>
+      </section>
+
       <!-- TAB 3: PASTE LIST / BULK IMPORT -->
       <section id="tab-import" class="hidden">
         <div class="card">
@@ -973,6 +1110,9 @@
             </button>
             <button type="button" class="btn-secondary btn-block" onclick="downloadVisitsCSV()">
               ⬇️ Download Today &amp; Visit History (CSV)
+            </button>
+            <button type="button" class="btn-secondary btn-block" onclick="downloadFullRegisterCSV()">
+              ⬇️ Download Full Daily Register (CSV)
             </button>
           </div>
 
@@ -1080,6 +1220,7 @@
     const STORAGE_KEYS = {
       patients: "clinic_records_patients_v1",
       visits: "clinic_records_visits_v1",
+      register: "clinic_records_register_v1",
       pwHash: "clinic_records_pw_v1"
     };
 
@@ -1100,6 +1241,7 @@
     let patients = [];
     let filterCheckOnly = false;
     let visits = [];
+    let registerEntries = [];
     let parsedImportRows = [];
     let parsedRestoreRows = [];
     let toastTimer = null;
@@ -1125,6 +1267,12 @@
       } catch {
         visits = [];
       }
+      try {
+        registerEntries = JSON.parse(localStorage.getItem(STORAGE_KEYS.register) || "[]");
+        if (!Array.isArray(registerEntries)) registerEntries = [];
+      } catch {
+        registerEntries = [];
+      }
     }
 
     function savePatients() {
@@ -1135,6 +1283,10 @@
     function saveVisits() {
       localStorage.setItem(STORAGE_KEYS.visits, JSON.stringify(visits));
       updateTodayBadge();
+    }
+
+    function saveRegister() {
+      localStorage.setItem(STORAGE_KEYS.register, JSON.stringify(registerEntries));
     }
 
     function makeId() {
@@ -1227,8 +1379,10 @@
       document.getElementById("appShell").classList.remove("hidden");
       updateHeaderCount();
       updateTodayBadge();
+      initRegisterDefaults();
       renderSearchResults();
       renderTodayList();
+      renderRegisterTable();
     }
 
     function lockApp() {
@@ -1264,11 +1418,12 @@
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
-      ["search", "today", "import", "backup"].forEach(name => {
+      ["search", "today", "register", "import", "backup"].forEach(name => {
         document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
       });
       if (tabName === "today") renderTodayList();
       if (tabName === "search") renderSearchResults();
+      if (tabName === "register") renderRegisterTable();
     }
 
     function updateHeaderCount() {
@@ -1799,6 +1954,308 @@
           showToast("Visit removed.");
         }
       );
+    }
+
+    // ==============================
+    // DAILY REGISTER & MONTHLY REPORT
+    // ==============================
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    }
+
+    function initRegisterDefaults() {
+      const todayKey = getLocalDateKey(new Date());
+      const monthKey = getCurrentMonthKey();
+      const dateEl = document.getElementById("regDate");
+      const monthEl = document.getElementById("registerMonthInput");
+      if (dateEl && !dateEl.value) dateEl.value = todayKey;
+      if (monthEl && !monthEl.value) monthEl.value = monthKey;
+      if (!document.getElementById("regEditId").value) {
+        document.getElementById("regSrNo").value = getNextRegisterSrNo((dateEl.value || todayKey).slice(0, 7));
+      }
+    }
+
+    function getNextRegisterSrNo(monthKey) {
+      const inMonth = registerEntries.filter(e => (e.date || "").startsWith(monthKey));
+      let maxSr = 0;
+      for (const e of inMonth) {
+        const n = parseInt(e.srNo, 10);
+        if (!isNaN(n) && n > maxSr) maxSr = n;
+      }
+      return String(maxSr + 1);
+    }
+
+    document.getElementById("regDate").addEventListener("change", function () {
+      if (!document.getElementById("regEditId").value && this.value) {
+        document.getElementById("regSrNo").value = getNextRegisterSrNo(this.value.slice(0, 7));
+      }
+    });
+
+    function checkRegisterPatientMatch() {
+      const nameVal = normalizeText(document.getElementById("regName").value);
+      const caseVal = normalizeText(document.getElementById("regCaseNo").value);
+      const box = document.getElementById("regSuggestBox");
+      if (!nameVal && !caseVal) {
+        box.classList.add("hidden");
+        return;
+      }
+      let match = null;
+      if (caseVal) {
+        match = patients.find(p => normalizeText(p.caseNumber) === caseVal);
+      }
+      if (!match && nameVal.length >= 3) {
+        match = patients.find(p => normalizeText(p.name).includes(nameVal));
+      }
+      if (match) {
+        box.innerHTML = `<span>Found record: <strong>${escapeHtml(match.name)}</strong> (Case #${escapeHtml(match.caseNumber)})</span>
+          <button type="button" class="btn-secondary btn-sm" onclick="fillRegFromPatient('${match.id}')">Auto-fill</button>`;
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function fillRegFromPatient(patientId) {
+      const p = patients.find(x => x.id === patientId);
+      if (!p) return;
+      document.getElementById("regName").value = p.name;
+      document.getElementById("regCaseNo").value = p.caseNumber;
+      if (p.notes && /^\d{7,15}$/.test(p.notes.trim())) {
+        document.getElementById("regPhone").value = p.notes.trim();
+      }
+      document.getElementById("regSuggestBox").classList.add("hidden");
+    }
+
+    document.getElementById("regName").addEventListener("input", checkRegisterPatientMatch);
+    document.getElementById("regCaseNo").addEventListener("input", checkRegisterPatientMatch);
+
+    function resetRegisterForm() {
+      const todayKey = getLocalDateKey(new Date());
+      const activeMonth = document.getElementById("registerMonthInput").value || getCurrentMonthKey();
+      const defaultDate = todayKey.startsWith(activeMonth) ? todayKey : activeMonth + "-01";
+      document.getElementById("regEditId").value = "";
+      document.getElementById("regFormTitle").textContent = "Add Daily Register Entry";
+      document.getElementById("regSubmitBtn").textContent = "➕ Save to Register";
+      document.getElementById("regCancelEditBtn").classList.add("hidden");
+      document.getElementById("regDate").value = defaultDate;
+      document.getElementById("regSrNo").value = getNextRegisterSrNo(defaultDate.slice(0, 7));
+      document.getElementById("regName").value = "";
+      document.getElementById("regCaseNo").value = "";
+      document.getElementById("regPhone").value = "";
+      document.getElementById("regVisitType").value = "New";
+      document.getElementById("regSuggestBox").classList.add("hidden");
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("regEditId").value;
+      const srNo = document.getElementById("regSrNo").value.trim();
+      const date = document.getElementById("regDate").value;
+      const name = document.getElementById("regName").value.trim();
+      const caseNo = document.getElementById("regCaseNo").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const visitType = document.getElementById("regVisitType").value;
+
+      if (!srNo || !date || !name) {
+        showToast("Please enter Sr. No., Date, and Patient Name.");
+        return;
+      }
+
+      if (editId) {
+        const idx = registerEntries.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          registerEntries[idx] = { ...registerEntries[idx], srNo, date, name, caseNo, phone, visitType };
+          saveRegister();
+          showToast("Register entry updated!");
+        }
+      } else {
+        registerEntries.push({
+          id: makeId(),
+          srNo,
+          date,
+          name,
+          caseNo,
+          phone,
+          visitType,
+          createdAt: new Date().toISOString()
+        });
+        saveRegister();
+        showToast(`Saved #${srNo} — ${name}`);
+      }
+
+      document.getElementById("registerMonthInput").value = date.slice(0, 7);
+      resetRegisterForm();
+      renderRegisterTable();
+    });
+
+    function editRegisterEntry(id) {
+      const entry = registerEntries.find(x => x.id === id);
+      if (!entry) return;
+      document.getElementById("regEditId").value = entry.id;
+      document.getElementById("regFormTitle").textContent = "Edit Register Entry";
+      document.getElementById("regSubmitBtn").textContent = "💾 Update Entry";
+      document.getElementById("regCancelEditBtn").classList.remove("hidden");
+      document.getElementById("regSrNo").value = entry.srNo;
+      document.getElementById("regDate").value = entry.date;
+      document.getElementById("regName").value = entry.name;
+      document.getElementById("regCaseNo").value = entry.caseNo || "";
+      document.getElementById("regPhone").value = entry.phone || "";
+      document.getElementById("regVisitType").value = entry.visitType || "New";
+      document.getElementById("regName").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function askDeleteRegisterEntry(id) {
+      const entry = registerEntries.find(x => x.id === id);
+      if (!entry) return;
+      openConfirmModal(
+        "Delete Register Entry?",
+        `Delete Sr. No. ${entry.srNo} — "${entry.name}" (${entry.date})?`,
+        "Yes, Delete",
+        function () {
+          registerEntries = registerEntries.filter(x => x.id !== id);
+          saveRegister();
+          renderRegisterTable();
+          showToast("Entry deleted.");
+        }
+      );
+    }
+
+    function shiftRegisterMonth(delta) {
+      const input = document.getElementById("registerMonthInput");
+      const val = input.value || getCurrentMonthKey();
+      const [y, m] = val.split("-").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      input.value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      onRegisterMonthChange();
+    }
+
+    function onRegisterMonthChange() {
+      const m = document.getElementById("registerMonthInput").value || getCurrentMonthKey();
+      if (!document.getElementById("regEditId").value) {
+        document.getElementById("regSrNo").value = getNextRegisterSrNo(m);
+      }
+      renderRegisterTable();
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-");
+      if (!y || !m || !d) return dateStr;
+      return `${d}-${m}-${y}`;
+    }
+
+    function getMonthRegisterEntries(monthKey) {
+      return registerEntries
+        .filter(e => (e.date || "").startsWith(monthKey))
+        .sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return String(a.srNo).localeCompare(String(b.srNo), undefined, { numeric: true });
+        });
+    }
+
+    function renderRegisterTable() {
+      const monthInput = document.getElementById("registerMonthInput");
+      const monthKey = monthInput.value || getCurrentMonthKey();
+      monthInput.value = monthKey;
+
+      const allInMonth = getMonthRegisterEntries(monthKey);
+      const typeFilter = document.getElementById("regTypeFilter").value;
+      const shown = typeFilter ? allInMonth.filter(e => e.visitType === typeFilter) : allInMonth;
+
+      const newCount = allInMonth.filter(e => e.visitType === "New").length;
+      const followCount = allInMonth.filter(e => e.visitType === "Follow-up").length;
+
+      document.getElementById("regMonthTotal").textContent = allInMonth.length;
+      document.getElementById("regMonthNew").textContent = newCount;
+      document.getElementById("regMonthFollowup").textContent = followCount;
+
+      const [yr, mo] = monthKey.split("-").map(Number);
+      const monthTitle = new Date(yr, mo - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      document.getElementById("printMonthLabel").textContent =
+        `${monthTitle} — Total: ${allInMonth.length} (New: ${newCount}, Follow-up: ${followCount})`;
+
+      const wrap = document.getElementById("registerTableWrap");
+      if (shown.length === 0) {
+        wrap.innerHTML = `
+          <div class="empty-state">
+            <strong>No entries for ${escapeHtml(monthTitle)}</strong>
+            <p>Use the form above to enter patients into this month's register.</p>
+          </div>
+        `;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sr. No.</th>
+                <th>Date</th>
+                <th>Patient Name</th>
+                <th>Case No.</th>
+                <th>Phone No.</th>
+                <th>New / Follow-up</th>
+                <th class="no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${shown.map(e => `
+                <tr>
+                  <td><strong>${escapeHtml(e.srNo)}</strong></td>
+                  <td>${escapeHtml(formatDisplayDate(e.date))}</td>
+                  <td><strong>${escapeHtml(e.name)}</strong></td>
+                  <td>${escapeHtml(e.caseNo || "—")}</td>
+                  <td>${escapeHtml(e.phone || "—")}</td>
+                  <td><span class="pill ${e.visitType === "New" ? "pill-new" : "pill-followup"}">${escapeHtml(e.visitType)}</span></td>
+                  <td class="no-print">
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" class="btn-secondary btn-sm" onclick="editRegisterEntry('${e.id}')">✏️</button>
+                      <button type="button" class="btn-secondary btn-sm" onclick="askDeleteRegisterEntry('${e.id}')">🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function downloadMonthlyRegisterCSV() {
+      const monthKey = document.getElementById("registerMonthInput").value || getCurrentMonthKey();
+      const entries = getMonthRegisterEntries(monthKey);
+      if (entries.length === 0) {
+        showToast("No entries in this month to download.");
+        return;
+      }
+      const newCount = entries.filter(e => e.visitType === "New").length;
+      const followCount = entries.filter(e => e.visitType === "Follow-up").length;
+      const rows = [["Sr. No.", "Date", "Patient Name", "Case No.", "Phone No.", "Visit Type"]];
+      for (const e of entries) {
+        rows.push([e.srNo, formatDisplayDate(e.date), e.name, e.caseNo || "", e.phone || "", e.visitType]);
+      }
+      rows.push([]);
+      rows.push(["Summary", monthKey, "Total: " + entries.length, "New: " + newCount, "Follow-up: " + followCount, ""]);
+      downloadCSV(`aditya-clinic-register-${monthKey}.csv`, rows);
+      showToast("Monthly report downloaded!");
+    }
+
+    function downloadFullRegisterCSV() {
+      const sorted = [...registerEntries].sort((a, b) => a.date.localeCompare(b.date));
+      const rows = [["Sr. No.", "Date", "Patient Name", "Case No.", "Phone No.", "Visit Type"]];
+      for (const e of sorted) {
+        rows.push([e.srNo, formatDisplayDate(e.date), e.name, e.caseNo || "", e.phone || "", e.visitType]);
+      }
+      downloadCSV(`aditya-clinic-full-register-${getLocalDateKey(new Date())}.csv`, rows);
+      showToast("Full register downloaded!");
+    }
+
+    function printMonthlyRegister() {
+      renderRegisterTable();
+      window.print();
     }
 
     // ==============================
